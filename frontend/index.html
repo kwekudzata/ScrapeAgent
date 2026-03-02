@@ -1,303 +1,1079 @@
-<!DOCTYPE html>
-<html class="light" lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>ScrapeAgent Pro | High-Performance Web Scraping</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script id="tailwind-config">
+﻿<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>ScrapeAgent | High-Performance Web Scraping</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
         tailwind.config = {
             darkMode: "class",
             theme: {
                 extend: {
                     colors: {
-                        "primary": "#000000",
-                        "primary-hover": "#222222",
-                        "background-light": "#ffffff",
-                        "background-alt": "#f5f5f7",
-                        "card-light": "#ffffff",
-                        "border-light": "#e5e5e5",
-                        "text-main": "#111111",
-                        "text-muted": "#666666"
+                        "primary": "#ffffff",
+                        "primary-hover": "#cccccc",
+                        "background-light": "#0a0c10",
+                        "background-alt": "rgba(10, 12, 16, 0.6)",
+                        "card-light": "rgba(255, 255, 255, 0.03)",
+                        "border-light": "rgba(255, 255, 255, 0.1)",
+                        "text-main": "#e0e0e0",
+                        "text-muted": "#888888"
                     },
                     fontFamily: {
                         "display": ["Inter", "sans-serif"]
                     },
-                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem", "full": "9999px"},
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem", "full": "9999px" },
                 },
             },
         }
     </script>
-<style>
+    <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #ffffff;
-            color: #111111;
+            background-color: #0a0c10;
+            color: #e0e0e0;
         }
+
+        #venom-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .page-content {
+            position: relative;
+            z-index: 1;
+        }
+
         .glass-morphism {
-            background: rgba(255, 255, 255, 0.85);
+            background: rgba(10, 12, 16, 0.7);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
         }
+
         .code-block {
             font-variant-ligatures: none;
-        }::selection {
-            background-color: #000;
-            color: #fff;
+        }
+
+        ::selection {
+            background-color: #fff;
+            color: #000;
+        }
+
+        /* Glitch overlay */
+        .glitch-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0;
+            mix-blend-mode: screen;
+            background: repeating-linear-gradient(0deg,
+                    rgba(255, 255, 255, 0.03) 0px,
+                    rgba(255, 255, 255, 0.03) 1px,
+                    transparent 1px,
+                    transparent 4px);
+        }
+
+        .glitch-overlay.active {
+            opacity: 1;
+            animation: glitchFlash 0.15s ease-out;
+        }
+
+        @keyframes glitchFlash {
+            0% {
+                opacity: 0.8;
+                transform: translateX(-2px);
+            }
+
+            25% {
+                opacity: 0.4;
+                transform: translateX(3px) skewX(-2deg);
+            }
+
+            50% {
+                opacity: 0.9;
+                transform: translateX(-1px) skewX(1deg);
+            }
+
+            75% {
+                opacity: 0.3;
+                transform: translateX(2px);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateX(0);
+            }
         }
     </style>
 </head>
-<body class="bg-background-light text-text-main font-display antialiased">
-<nav class="fixed top-0 w-full z-50 glass-morphism">
-<div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-black text-3xl">terminal</span>
-<span class="text-xl font-bold tracking-tight">ScrapeAgent <span class="text-black">Pro</span></span>
-</div>
-<div class="hidden md:flex items-center gap-10 text-sm font-medium text-text-muted">
-<a class="hover:text-black transition-colors" href="#">Features</a>
-<a class="hover:text-black transition-colors" href="#">API Reference</a>
-<a class="hover:text-black transition-colors" href="#">Pricing</a>
-<a class="hover:text-black transition-colors" href="#">Enterprise</a>
-</div>
-<div class="flex items-center gap-4">
-<button class="text-sm font-medium text-text-muted hover:text-black transition-colors">Log In</button>
-<button class="bg-black text-white px-5 py-2 rounded-full text-sm font-medium hover:bg-neutral-800 transition-all shadow-sm">
-                    Get Started
-                </button>
-</div>
-</div>
-</nav>
-<section class="relative pt-40 pb-20 overflow-hidden">
-<div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[600px] bg-gradient-to-b from-gray-100 to-transparent rounded-full blur-[120px] -z-10 opacity-60"></div>
-<div class="max-w-5xl mx-auto px-6 text-center">
-<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-gray-200 bg-white shadow-sm text-black text-xs font-semibold mb-8 uppercase tracking-widest">
-<span class="relative flex h-2 w-2">
-<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-black opacity-75"></span>
-<span class="relative inline-flex rounded-full h-2 w-2 bg-black"></span>
-</span>
-                V2.0 Now Available
+
+<body class="text-text-main font-display antialiased" style="background-color: #0a0c10;">
+    <canvas id="venom-canvas"></canvas>
+    <div id="glitch-overlay" class="glitch-overlay"></div>
+    <div class="page-content">
+        <nav class="fixed top-0 w-full z-50 glass-morphism">
+            <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-white text-3xl">terminal</span>
+                    <span class="text-xl font-bold tracking-tight text-white">ScrapeAgent</span>
+                </div>
+                <div class="hidden md:flex items-center gap-10 text-sm font-medium text-gray-400">
+                    <a class="hover:text-white transition-colors" href="#">Features</a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button class="text-sm font-medium text-gray-400 hover:text-white transition-colors">Log In</button>
+                    <button
+                        class="bg-white text-black px-5 py-2 rounded-full text-sm font-medium hover:bg-gray-200 transition-all shadow-sm">
+                        Get Started
+                    </button>
+                </div>
             </div>
-<h1 class="text-6xl md:text-8xl font-black tracking-tighter mb-8 leading-[0.9] text-black">
-                Scrape the web at the <br/>
-<span class="text-transparent bg-clip-text bg-gradient-to-r from-neutral-600 to-black">speed of thought.</span>
-</h1>
-<p class="text-xl text-text-muted max-w-2xl mx-auto mb-12 font-normal">
-                The intelligent web automation agent for engineering teams who demand precision, scale, and zero-config infrastructure.
-            </p>
-<div class="flex flex-col sm:flex-row items-center justify-center gap-6">
-<button class="bg-black text-white px-8 py-4 rounded-full text-lg font-medium hover:scale-105 hover:shadow-lg transition-all w-full sm:w-auto">
-                    Start Building Free
-                </button>
-<button class="flex items-center gap-2 group text-text-muted hover:text-black transition-colors text-lg font-medium">
-<span class="material-symbols-outlined">play_circle</span>
-                    Watch the demo
-                </button>
-</div>
-</div>
-</section>
-<section class="relative py-20 px-6">
-<div class="max-w-6xl mx-auto">
-<div class="relative group">
-<div class="absolute -inset-1 bg-gradient-to-r from-gray-200 to-gray-100 rounded-2xl blur opacity-40 transition duration-1000"></div>
-<div class="relative bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-2xl shadow-gray-200/50">
-<div class="h-10 border-b border-gray-100 flex items-center px-4 gap-2 bg-gray-50/50">
-<div class="flex gap-1.5">
-<div class="w-3 h-3 rounded-full bg-gray-200 border border-gray-300"></div>
-<div class="w-3 h-3 rounded-full bg-gray-200 border border-gray-300"></div>
-<div class="w-3 h-3 rounded-full bg-gray-200 border border-gray-300"></div>
-</div>
-<div class="mx-auto text-[10px] text-gray-400 font-mono tracking-widest uppercase">dashboard.scrapeagent.pro</div>
-</div>
-<div class="aspect-video bg-gray-50 flex items-center justify-center p-8">
-<div class="w-full h-full bg-center bg-no-repeat bg-cover rounded-lg border border-gray-200 shadow-lg grayscale brightness-110 contrast-125" data-alt="UI Mockup showing a minimalist dashboard" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCTFbS6jwaM828HV3hO1SKZrw_jE1uQR8Cdg9gZ6kkLXOcvzyVpujsOWzC7YbZl5k0SR9gbQlQuTN_S114mtczHfTLxqnJk3yhmvjdPgjXVo8K8euoYJ6D4T-0rl0n6QgLS8FwUknA2yvUZDu6N6PLfdEhrdtY7m1C0R_S_t5R1eubDD-I0KJ1YN0FFDyYJdep07Mr5KngheLLDP0ngu3TBhN1JkvQUqJ29GJ7KMO1b_xNq7qI7gni8UEpdr_QWeLXnsyIPJ-MZDa8')">
-</div>
-</div>
-</div>
-</div>
-</div>
-</section>
-<section class="py-20 border-y border-gray-100">
-<div class="max-w-7xl mx-auto px-6">
-<p class="text-center text-gray-400 text-sm font-semibold uppercase tracking-widest mb-12">Trusted by engineering teams at</p>
-<div class="flex flex-wrap justify-center items-center gap-12 md:gap-24 opacity-60 grayscale hover:opacity-100 transition-all duration-500">
-<div class="text-2xl font-bold tracking-tighter text-black">LINEAR</div>
-<div class="text-2xl font-bold tracking-tighter italic text-black">Vercel</div>
-<div class="text-2xl font-bold tracking-tighter text-black">Stripe</div>
-<div class="text-2xl font-bold tracking-tighter underline text-black">Supabase</div>
-<div class="text-2xl font-bold tracking-tighter text-black">RAILWAY</div>
-</div>
-</div>
-</section>
-<section class="py-32 px-6 bg-background-alt">
-<div class="max-w-7xl mx-auto">
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-px bg-gray-200 border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
-<div class="bg-white p-10 hover:bg-gray-50 transition-colors group">
-<span class="material-symbols-outlined text-black text-4xl mb-6">psychology</span>
-<h3 class="text-xl font-bold mb-3 text-black">Intelligent Querying</h3>
-<p class="text-text-muted text-sm leading-relaxed">Describe your target data in plain English. Our LLM-powered engine handles the DOM selection automatically.</p>
-</div>
-<div class="bg-white p-10 hover:bg-gray-50 transition-colors group">
-<span class="material-symbols-outlined text-black text-4xl mb-6">javascript</span>
-<h3 class="text-xl font-bold mb-3 text-black">Headless Power</h3>
-<p class="text-text-muted text-sm leading-relaxed">Full JavaScript execution with stealth browsing profiles to bypass even the most complex anti-bot measures.</p>
-</div>
-<div class="bg-white p-10 hover:bg-gray-50 transition-colors group">
-<span class="material-symbols-outlined text-black text-4xl mb-6">update</span>
-<h3 class="text-xl font-bold mb-3 text-black">Scheduled Automation</h3>
-<p class="text-text-muted text-sm leading-relaxed">Set it and forget it. Run your agents on custom intervals with built-in retry logic and failure recovery.</p>
-</div>
-<div class="bg-white p-10 hover:bg-gray-50 transition-colors group">
-<span class="material-symbols-outlined text-black text-4xl mb-6">quick_phrases</span>
-<h3 class="text-xl font-bold mb-3 text-black">Multi-Channel Alerts</h3>
-<p class="text-text-muted text-sm leading-relaxed">Get notified instantly via Slack, Discord, SMS or WhatsApp the moment your data triggers a custom condition.</p>
-</div>
-</div>
-</div>
-</section>
-<section class="py-24 px-6 bg-white">
-<div class="max-w-7xl mx-auto">
-<div class="flex flex-col lg:flex-row gap-16 items-center">
-<div class="flex-1 space-y-8">
-<h2 class="text-4xl md:text-5xl font-black tracking-tight text-black">Built for Developers</h2>
-<p class="text-lg text-text-muted leading-relaxed">
-                        Integrate our REST API into your workflow in seconds. We provide first-class SDKs for Node.js, Python, and Go, designed with a focus on type safety and performance.
-                    </p>
-<div class="grid grid-cols-2 gap-8 pt-4">
-<div>
-<div class="text-3xl font-black text-black">99.9%</div>
-<div class="text-xs text-gray-400 uppercase font-bold tracking-widest mt-1">Uptime SLA</div>
-</div>
-<div>
-<div class="text-3xl font-black text-black">&lt; 200ms</div>
-<div class="text-xs text-gray-400 uppercase font-bold tracking-widest mt-1">Avg Latency</div>
-</div>
-</div>
-</div>
-<div class="flex-1 w-full">
-<div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xl shadow-gray-200/40">
-<div class="flex border-b border-gray-100 bg-gray-50/50">
-<button class="px-6 py-3 text-xs font-bold border-r border-gray-100 bg-white text-black">API_REQUEST.JS</button>
-<button class="px-6 py-3 text-xs font-bold text-gray-400">RESPONSE.JSON</button>
-</div>
-<div class="p-6 font-mono text-sm leading-relaxed overflow-x-auto bg-white code-block">
-<pre class="text-gray-800"><span class="text-black font-semibold">const</span> agent = <span class="text-black font-semibold">new</span> <span class="text-neutral-600">ScrapeAgent</span>({
-  apiKey: <span class="text-gray-400">'SA_PRO_772x...'</span>
-});
-<span class="text-black font-semibold">const</span> data = <span class="text-black font-semibold">await</span> agent.<span class="text-neutral-700">extract</span>({
-  url: <span class="text-gray-400">'https://store.apple.com'</span>,
-  prompt: <span class="text-gray-400">'Get pricing for iPhone 15 Pro'</span>,
-  schema: {
-    price: <span class="text-gray-400">'number'</span>,
-    currency: <span class="text-gray-400">'string'</span>
-  }
-});
+        </nav>
+        <section class="relative pt-40 pb-20 overflow-hidden">
+            <div class="max-w-5xl mx-auto px-6 text-center">
+                <div
+                    class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5 shadow-sm text-white text-xs font-semibold mb-8 uppercase tracking-widest">
+                    <span class="relative flex h-2 w-2">
+                        <span
+                            class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+                    </span>
+                    V1.0 Now Available
+                </div>
+                <h1 class="text-6xl md:text-8xl font-black tracking-tighter mb-8 leading-[0.9] text-white">
+                    Scrape the web at the <br />
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-gray-500 to-white">speed of
+                        thought.</span>
+                </h1>
+                <p class="text-xl text-gray-400 max-w-2xl mx-auto mb-12 font-normal">
+                    The intelligent web automation agent for engineering teams who demand precision, scale, and
+                    zero-config infrastructure.
+                </p>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
+                    <button
+                        class="bg-white text-black px-8 py-4 rounded-full text-lg font-medium hover:scale-105 hover:shadow-lg hover:shadow-white/10 transition-all w-full sm:w-auto">
+                        Start Building Free
+                    </button>
+                    <button
+                        class="flex items-center gap-2 group text-gray-400 hover:text-white transition-colors text-lg font-medium">
+                        <span class="material-symbols-outlined">play_circle</span>
+                        Watch the demo
+                    </button>
+                </div>
+            </div>
+        </section>
+        <section class="relative py-20 px-6">
+            <div class="max-w-6xl mx-auto">
+                <div class="relative group">
+                    <div
+                        class="absolute -inset-1 bg-gradient-to-r from-white/5 to-white/[0.02] rounded-2xl blur opacity-40 transition duration-1000">
+                    </div>
+                    <div
+                        class="relative bg-white/[0.03] rounded-2xl border border-white/10 overflow-hidden shadow-2xl shadow-black/50">
+                        <div class="h-10 border-b border-white/5 flex items-center px-4 gap-2 bg-white/[0.02]">
+                            <div class="flex gap-1.5">
+                                <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
+                                <div class="w-3 h-3 rounded-full bg-yellow-400/80"></div>
+                                <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
+                            </div>
+                            <div class="mx-auto text-[10px] text-gray-500 font-mono tracking-widest uppercase">
+                                dashboard.scrapeagent.pro</div>
+                        </div>
+                        <div class="aspect-video bg-black/30 flex items-center justify-center p-8">
+                            <img src="images/dashboardai.png" alt="UI Mockup showing a minimalist dashboard"
+                                class="w-full h-full rounded-lg border border-white/10 shadow-lg object-contain" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="py-20 border-y border-white/5">
+            <div class="max-w-7xl mx-auto px-6">
+                <p class="text-center text-gray-500 text-sm font-semibold uppercase tracking-widest mb-12">Trusted by
+                    engineering teams at</p>
+                <div
+                    class="flex flex-wrap justify-center items-center gap-12 md:gap-24 opacity-40 grayscale hover:opacity-70 transition-all duration-500">
+                    <div class="text-2xl font-bold tracking-tighter text-white">LINEAR</div>
+                    <div class="text-2xl font-bold tracking-tighter italic text-white">Vercel</div>
+                    <div class="text-2xl font-bold tracking-tighter text-white">Stripe</div>
+                    <div class="text-2xl font-bold tracking-tighter underline text-white">Supabase</div>
+                    <div class="text-2xl font-bold tracking-tighter text-white">RAILWAY</div>
+                </div>
+            </div>
+        </section>
+        <section class="py-32 px-6">
+            <div class="max-w-7xl mx-auto">
+                <div
+                    class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-px bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
+                    <div class="bg-white/[0.03] p-10 hover:bg-white/[0.06] transition-colors group backdrop-blur-sm">
+                        <span class="material-symbols-outlined text-white text-4xl mb-6">psychology</span>
+                        <h3 class="text-xl font-bold mb-3 text-white">Intelligent Querying</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed">Describe your target data in plain English. Our
+                            LLM-powered engine handles the DOM selection automatically.</p>
+                    </div>
+                    <div class="bg-white/[0.03] p-10 hover:bg-white/[0.06] transition-colors group backdrop-blur-sm">
+                        <span class="material-symbols-outlined text-white text-4xl mb-6">javascript</span>
+                        <h3 class="text-xl font-bold mb-3 text-white">Headless Power</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed">Full JavaScript execution with stealth browsing
+                            profiles to bypass even the most complex anti-bot measures.</p>
+                    </div>
+                    <div class="bg-white/[0.03] p-10 hover:bg-white/[0.06] transition-colors group backdrop-blur-sm">
+                        <span class="material-symbols-outlined text-white text-4xl mb-6">update</span>
+                        <h3 class="text-xl font-bold mb-3 text-white">Scheduled Automation</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed">Set it and forget it. Run your agents on custom
+                            intervals with built-in retry logic and failure recovery.</p>
+                    </div>
+                    <div class="bg-white/[0.03] p-10 hover:bg-white/[0.06] transition-colors group backdrop-blur-sm">
+                        <span class="material-symbols-outlined text-white text-4xl mb-6">quick_phrases</span>
+                        <h3 class="text-xl font-bold mb-3 text-white">Multi-Channel Alerts</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed">Get notified instantly via Slack, Discord, SMS
+                            or WhatsApp the moment your data triggers a custom condition.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="py-24 px-6">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col lg:flex-row gap-16 items-center">
+                    <div class="flex-1 space-y-8">
+                        <h2 class="text-4xl md:text-5xl font-black tracking-tight text-white">Open Source & Built for
+                            Developers</h2>
+                        <p class="text-lg text-gray-400 leading-relaxed">
+                            ScrapeAgent is fully open source. Clone the repository, set up your environment variables,
+                            and start scraping in minutes. Deploy to your infrastructure or run locally.
+                        </p>
+
+                    </div>
+                    <div class="flex-1 w-full">
+                        <div
+                            class="bg-white/[0.03] rounded-xl border border-white/10 overflow-hidden shadow-xl shadow-black/40 backdrop-blur-sm">
+                            <div class="flex border-b border-white/5 bg-white/[0.02]">
+                                <button
+                                    class="px-6 py-3 text-xs font-bold border-r border-white/5 bg-white/[0.05] text-white"
+                                    onclick="document.getElementById('api-code').style.display='block'; document.getElementById('json-code').style.display='none';">HOW
+                                    TO CLONE</button>
+                                <button class="px-6 py-3 text-xs font-bold text-gray-500"
+                                    onclick="document.getElementById('api-code').style.display='none'; document.getElementById('json-code').style.display='block';">HOW
+                                    TO HOST</button>
+                            </div>
+                            <div id="api-code" class="p-6 font-mono text-sm leading-relaxed overflow-x-auto code-block">
+                                <pre class="text-gray-300"><span class="text-gray-500"># 1. Clone / Navigate to the project</span>
+<span class="text-white font-semibold">cd</span> <span class="text-gray-500">"https://github.com/kwekudzata/ScrapeAgent"</span>
+
+<span class="text-gray-500"># 2. Set up environment variables</span>
+<span class="text-white font-semibold">copy</span> .env.example backend\.env
+
+<span class="text-gray-500"># 3. Install Python dependencies</span>
+<span class="text-white font-semibold">cd</span> backend
+pip install -r requirements.txt
+
+<span class="text-gray-500"># 4. Start the backend server</span>
+python main.py
 </pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-</section>
-<section class="py-24 px-6 bg-gray-50">
-<div class="max-w-7xl mx-auto bg-white rounded-3xl p-12 border border-gray-200 relative overflow-hidden shadow-sm">
-<div class="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-gray-50 to-transparent"></div>
-<div class="relative z-10 grid md:grid-cols-2 gap-12 items-center">
-<div>
-<h3 class="text-3xl font-black mb-6 text-black">Enterprise-Grade Performance</h3>
-<p class="text-text-muted mb-8">Monitor your scraping health with real-time analytics. Track success rates, bandwidth usage, and proxy performance from a single pane of glass.</p>
-<ul class="space-y-4">
-<li class="flex items-center gap-3">
-<span class="material-symbols-outlined text-black">check_circle</span>
-<span class="text-gray-700">Auto-rotating residential proxies</span>
-</li>
-<li class="flex items-center gap-3">
-<span class="material-symbols-outlined text-black">check_circle</span>
-<span class="text-gray-700">Custom fingerprint spoofing</span>
-</li>
-<li class="flex items-center gap-3">
-<span class="material-symbols-outlined text-black">check_circle</span>
-<span class="text-gray-700">Infinite horizontal scaling</span>
-</li>
-</ul>
-</div>
-<div class="aspect-video bg-gray-50 rounded-xl border border-gray-100 p-6 flex items-end justify-between gap-2">
-<div class="w-full bg-gray-300 rounded-t h-[40%]" data-alt="Bar chart showing performance metrics"></div>
-<div class="w-full bg-gray-400 rounded-t h-[60%]"></div>
-<div class="w-full bg-gray-300 rounded-t h-[50%]"></div>
-<div class="w-full bg-gray-600 rounded-t h-[80%]"></div>
-<div class="w-full bg-black rounded-t h-[100%]"></div>
-<div class="w-full bg-gray-800 rounded-t h-[90%]"></div>
-<div class="w-full bg-gray-500 rounded-t h-[55%]"></div>
-</div>
-</div>
-</div>
-</section>
-<section class="py-32 px-6 bg-white">
-<div class="max-w-4xl mx-auto text-center">
-<h2 class="text-5xl md:text-7xl font-black tracking-tight mb-8 text-black">Ready to automate?</h2>
-<p class="text-xl text-text-muted mb-12">Join 50,000+ developers extracting billions of data points every month.</p>
-<form class="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto p-2 bg-white border border-gray-200 rounded-2xl sm:rounded-full shadow-lg shadow-gray-200/50">
-<input class="bg-transparent border-none focus:ring-0 text-black px-6 py-4 flex-1 rounded-full outline-none placeholder-gray-400" placeholder="Enter your work email" type="email"/>
-<button class="bg-black text-white px-8 py-4 rounded-xl sm:rounded-full font-bold hover:bg-neutral-800 transition-all shadow-md" type="submit">
-                    Get Access
-                </button>
-</form>
-<p class="mt-6 text-sm text-gray-400">No credit card required. 1,000 free credits on sign-up.</p>
-</div>
-</section>
-<footer class="py-20 border-t border-gray-100 bg-background-alt px-6">
-<div class="max-w-7xl mx-auto">
-<div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-12 mb-16">
-<div class="col-span-2">
-<div class="flex items-center gap-2 mb-6">
-<span class="material-symbols-outlined text-black text-3xl">terminal</span>
-<span class="text-xl font-bold tracking-tight text-black">ScrapeAgent <span class="text-black">Pro</span></span>
-</div>
-<p class="text-text-muted max-w-xs leading-relaxed">The next generation of web scraping. Fast, reliable, and powered by artificial intelligence.</p>
-</div>
-<div>
-<h4 class="font-bold mb-6 text-black">Product</h4>
-<ul class="space-y-4 text-sm text-text-muted">
-<li><a class="hover:text-black transition-colors" href="#">Documentation</a></li>
-<li><a class="hover:text-black transition-colors" href="#">API Keys</a></li>
-<li><a class="hover:text-black transition-colors" href="#">Proxy Pool</a></li>
-<li><a class="hover:text-black transition-colors" href="#">Status</a></li>
-</ul>
-</div>
-<div>
-<h4 class="font-bold mb-6 text-black">Company</h4>
-<ul class="space-y-4 text-sm text-text-muted">
-<li><a class="hover:text-black transition-colors" href="#">About</a></li>
-<li><a class="hover:text-black transition-colors" href="#">Careers</a></li>
-<li><a class="hover:text-black transition-colors" href="#">Privacy</a></li>
-<li><a class="hover:text-black transition-colors" href="#">Contact</a></li>
-</ul>
-</div>
-<div>
-<h4 class="font-bold mb-6 text-black">Connect</h4>
-<div class="flex gap-4">
-<a class="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-black hover:text-white hover:border-black transition-all text-gray-600" href="#">
-<span class="material-symbols-outlined text-sm">terminal</span>
-</a>
-<a class="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-black hover:text-white hover:border-black transition-all text-gray-600" href="#">
-<span class="material-symbols-outlined text-sm">hub</span>
-</a>
-<a class="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-black hover:text-white hover:border-black transition-all text-gray-600" href="#">
-<span class="material-symbols-outlined text-sm">groups</span>
-</a>
-</div>
-</div>
-</div>
-<div class="flex flex-col md:flex-row justify-between items-center gap-6 pt-12 border-t border-gray-200 text-text-muted text-xs font-medium">
-<p>© 2024 ScrapeAgent Pro. Built with precision for developers.</p>
-<div class="flex gap-8">
-<a class="hover:text-black transition-colors" href="#">Terms of Service</a>
-<a class="hover:text-black transition-colors" href="#">Cookie Policy</a>
-</div>
-</div>
-</div>
-</footer>
-</body></html>
+                            </div>
+                            <div id="json-code" style="display:none;"
+                                class="p-6 font-mono text-sm leading-relaxed overflow-x-auto code-block">
+                                <pre class="text-gray-300"><span class="text-gray-500"># Backend (Render / Railway)</span>
+<span class="text-white font-semibold">1.</span> Push backend/ to Git repository
+<span class="text-white font-semibold">2.</span> Create Web Service on Render/Railway
+<span class="text-white font-semibold">3.</span> Build: pip install -r requirements.txt
+<span class="text-white font-semibold">4.</span> Start: uvicorn main:app --host 0.0.0.0
+
+<span class="text-gray-500"># Frontend (Vercel / Netlify)</span>
+<span class="text-white font-semibold">1.</span> Push frontend/ to Git repository
+<span class="text-white font-semibold">2.</span> Deploy as static site on Vercel/Netlify
+<span class="text-white font-semibold">3.</span> Update API_BASE in index.html
+</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="py-32 px-6">
+            <div class="max-w-4xl mx-auto text-center">
+                <h2 class="text-5xl md:text-7xl font-black tracking-tight mb-8 text-white">Ready to automate?</h2>
+                <p class="text-xl text-gray-400 mb-12">Join 50,000+ developers extracting billions of data points every
+                    month.</p>
+                <form
+                    class="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto p-2 bg-white/[0.05] border border-white/10 rounded-2xl sm:rounded-full shadow-lg shadow-black/50 backdrop-blur-sm">
+                    <input
+                        class="bg-transparent border-none focus:ring-0 text-white px-6 py-4 flex-1 rounded-full outline-none placeholder-gray-500"
+                        placeholder="Enter your work email" type="email" />
+                    <button
+                        class="bg-white text-black px-8 py-4 rounded-xl sm:rounded-full font-bold hover:bg-gray-200 transition-all shadow-md"
+                        type="submit">
+                        Get Access
+                    </button>
+                </form>
+                <p class="mt-6 text-sm text-gray-500">No credit card required. 1,000 free credits on sign-up.</p>
+            </div>
+        </section>
+        <footer class="py-20 border-t border-white/5 px-6">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-12 mb-16">
+                    <div class="col-span-2">
+                        <div class="flex items-center gap-2 mb-6">
+                            <span class="material-symbols-outlined text-white text-3xl">terminal</span>
+                            <span class="text-xl font-bold tracking-tight text-white">ScrapeAgent</span>
+                        </div>
+                        <p class="text-gray-500 max-w-xs leading-relaxed">The next generation of web scraping. Fast,
+                            reliable, and powered by artificial intelligence.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-6 text-white">Product</h4>
+                        <ul class="space-y-4 text-sm text-gray-500">
+                            <li><a class="hover:text-white transition-colors" href="#">Documentation</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-6 text-white">Company</h4>
+                        <ul class="space-y-4 text-sm text-gray-500">
+                            <li><a class="hover:text-white transition-colors" href="#">About</a></li>
+                            <li><a class="hover:text-white transition-colors" href="#">Contact</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-6 text-white">Connect</h4>
+                        <div class="flex gap-4">
+                            <a class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white hover:text-black hover:border-white transition-all text-gray-500"
+                                href="#">
+                                <span class="material-symbols-outlined text-sm">terminal</span>
+                            </a>
+                            <a class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white hover:text-black hover:border-white transition-all text-gray-500"
+                                href="#">
+                                <span class="material-symbols-outlined text-sm">hub</span>
+                            </a>
+                            <a class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white hover:text-black hover:border-white transition-all text-gray-500"
+                                href="#">
+                                <span class="material-symbols-outlined text-sm">groups</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div
+                    class="flex flex-col md:flex-row justify-between items-center gap-6 pt-12 border-t border-white/5 text-gray-600 text-xs font-medium">
+                    <p>Â© 2024 ScrapeAgent. Built with precision for developers.</p>
+                    <div class="flex gap-8">
+                        <a class="hover:text-white transition-colors" href="#">Terms of Service</a>
+                        <a class="hover:text-white transition-colors" href="#">Cookie Policy</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div><!-- end page-content -->
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.157.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.157.0/examples/jsm/"
+        }
+    }
+    </script>
+    <script type="module">
+        import * as THREE from 'three';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+        (function () {
+            // ==========================================
+            // SIMPLEX NOISE (inline minimal implementation)
+            // ==========================================
+            class SimplexNoise {
+                constructor(seed = Math.random()) {
+                    this.grad3 = [[1, 1, 0], [-1, 1, 0], [1, -1, 0], [-1, -1, 0], [1, 0, 1], [-1, 0, 1], [1, 0, -1], [-1, 0, -1], [0, 1, 1], [0, -1, 1], [0, 1, -1], [0, -1, -1]];
+                    this.p = [];
+                    for (let i = 0; i < 256; i++) this.p[i] = Math.floor(seed * 256 + i) % 256;
+                    this.perm = [];
+                    for (let i = 0; i < 512; i++) this.perm[i] = this.p[i & 255];
+                }
+                dot3(g, x, y, z) { return g[0] * x + g[1] * y + g[2] * z; }
+                noise3D(x, y, z) {
+                    const F3 = 1 / 3, G3 = 1 / 6;
+                    let s = (x + y + z) * F3;
+                    let i = Math.floor(x + s), j = Math.floor(y + s), k = Math.floor(z + s);
+                    let t = (i + j + k) * G3;
+                    let X0 = i - t, Y0 = j - t, Z0 = k - t;
+                    let x0 = x - X0, y0 = y - Y0, z0 = z - Z0;
+                    let i1, j1, k1, i2, j2, k2;
+                    if (x0 >= y0) { if (y0 >= z0) { i1 = 1; j1 = 0; k1 = 0; i2 = 1; j2 = 1; k2 = 0 } else if (x0 >= z0) { i1 = 1; j1 = 0; k1 = 0; i2 = 1; j2 = 0; k2 = 1 } else { i1 = 0; j1 = 0; k1 = 1; i2 = 1; j2 = 0; k2 = 1 } } else { if (y0 < z0) { i1 = 0; j1 = 0; k1 = 1; i2 = 0; j2 = 1; k2 = 1 } else if (x0 < z0) { i1 = 0; j1 = 1; k1 = 0; i2 = 0; j2 = 1; k2 = 1 } else { i1 = 0; j1 = 1; k1 = 0; i2 = 1; j2 = 1; k2 = 0 } }
+                    let x1 = x0 - i1 + G3, y1 = y0 - j1 + G3, z1 = z0 - k1 + G3;
+                    let x2 = x0 - i2 + 2 * G3, y2 = y0 - j2 + 2 * G3, z2 = z0 - k2 + 2 * G3;
+                    let x3 = x0 - 1 + 3 * G3, y3 = y0 - 1 + 3 * G3, z3 = z0 - 1 + 3 * G3;
+                    let ii = i & 255, jj = j & 255, kk = k & 255;
+                    let n0 = 0, n1 = 0, n2 = 0, n3 = 0;
+                    let t0 = 0.6 - x0 * x0 - y0 * y0 - z0 * z0;
+                    if (t0 > 0) { t0 *= t0; n0 = t0 * t0 * this.dot3(this.grad3[this.perm[ii + this.perm[jj + this.perm[kk]]] % 12], x0, y0, z0) }
+                    let t1 = 0.6 - x1 * x1 - y1 * y1 - z1 * z1;
+                    if (t1 > 0) { t1 *= t1; n1 = t1 * t1 * this.dot3(this.grad3[this.perm[ii + i1 + this.perm[jj + j1 + this.perm[kk + k1]]] % 12], x1, y1, z1) }
+                    let t2 = 0.6 - x2 * x2 - y2 * y2 - z2 * z2;
+                    if (t2 > 0) { t2 *= t2; n2 = t2 * t2 * this.dot3(this.grad3[this.perm[ii + i2 + this.perm[jj + j2 + this.perm[kk + k2]]] % 12], x2, y2, z2) }
+                    let t3 = 0.6 - x3 * x3 - y3 * y3 - z3 * z3;
+                    if (t3 > 0) { t3 *= t3; n3 = t3 * t3 * this.dot3(this.grad3[this.perm[ii + 1 + this.perm[jj + 1 + this.perm[kk + 1]]] % 12], x3, y3, z3) }
+                    return 32 * (n0 + n1 + n2 + n3);
+                }
+            }
+            const simplex = new SimplexNoise(42);
+
+            // ==========================================
+            // CORE SETUP
+            // ==========================================
+            const canvas = document.getElementById('venom-canvas');
+            const glitchOverlay = document.getElementById('glitch-overlay');
+
+            const renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setClearColor(0x0a0c10, 1);
+            renderer.toneMapping = THREE.ReinhardToneMapping;
+            renderer.toneMappingExposure = 1.5;
+
+            const scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x0a0c10, 0.022);
+
+            const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
+            camera.position.set(0, 8, 20);
+            camera.lookAt(0, 0, 0);
+
+            // ==========================================
+            // POST-PROCESSING - UnrealBloomPass
+            // ==========================================
+            const composer = new EffectComposer(renderer);
+            const renderPass = new RenderPass(scene, camera);
+            composer.addPass(renderPass);
+
+            const bloomPass = new UnrealBloomPass(
+                new THREE.Vector2(window.innerWidth, window.innerHeight),
+                1.2,   // strength
+                0.4,   // radius
+                0.2    // threshold
+            );
+            composer.addPass(bloomPass);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0x111111, 0.3);
+            scene.add(ambientLight);
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.15);
+            dirLight.position.set(5, 10, 7);
+            scene.add(dirLight);
+
+            // ==========================================
+            // CONSTANTS
+            // ==========================================
+            const CYCLE_DURATION = 8.0;
+            const PC_POS = new THREE.Vector3(-7, -1.5, 0);
+            const SERVER_POS = new THREE.Vector3(7, -1.5, 0);
+
+            // ==========================================
+            // LAYER 1: FOUNDATION - PC TERMINAL
+            // ==========================================
+            function createPC() {
+                const group = new THREE.Group();
+                const wireMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.5 });
+
+                // Monitor frame
+                const monGeo = new THREE.BoxGeometry(3.2, 2.4, 0.12);
+                const monitor = new THREE.Mesh(monGeo, wireMat);
+                monitor.position.y = 2;
+                group.add(monitor);
+
+                // Screen â€” solid white accent (glows)
+                const screenGeo = new THREE.PlaneGeometry(2.8, 2.0);
+                const screenMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.0 });
+                const screen = new THREE.Mesh(screenGeo, screenMat);
+                screen.position.set(0, 2, 0.07);
+                screen.userData.isScreen = true;
+                group.add(screen);
+
+                // Screen edge glow
+                const edgeGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(2.85, 2.05, 0.01));
+                const edgeMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.0 });
+                const edge = new THREE.LineSegments(edgeGeo, edgeMat);
+                edge.position.set(0, 2, 0.07);
+                edge.userData.isScreenEdge = true;
+                group.add(edge);
+
+                // Stand
+                const standGeo = new THREE.BoxGeometry(0.25, 0.9, 0.12);
+                group.add(new THREE.Mesh(standGeo, wireMat).translateY(0.45));
+
+                // Base
+                const baseGeo = new THREE.BoxGeometry(1.6, 0.08, 0.8);
+                group.add(new THREE.Mesh(baseGeo, wireMat));
+
+                // Keyboard
+                const keyGeo = new THREE.BoxGeometry(2.4, 0.04, 0.6);
+                const keyMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.3 });
+                const kb = new THREE.Mesh(keyGeo, keyMat);
+                kb.position.set(0, 0.02, 1.3);
+                group.add(kb);
+
+                return group;
+            }
+
+            // ==========================================
+            // LAYER 1: FOUNDATION - SERVER RACK
+            // ==========================================
+            function createServer() {
+                const group = new THREE.Group();
+                const wireMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.5 });
+
+                // Outer rack
+                const rackGeo = new THREE.BoxGeometry(2.2, 4.2, 1.3);
+                const rack = new THREE.Mesh(rackGeo, wireMat);
+                rack.position.y = 2.1;
+                group.add(rack);
+
+                // Stacked server cubes
+                for (let i = 0; i < 5; i++) {
+                    const cubeGeo = new THREE.BoxGeometry(1.9, 0.55, 1.1);
+                    const cube = new THREE.Mesh(cubeGeo, wireMat.clone());
+                    cube.position.set(0, 0.4 + i * 0.78, 0);
+                    group.add(cube);
+
+                    // Blinking white dots (LEDs)
+                    for (let j = 0; j < 4; j++) {
+                        const dotGeo = new THREE.SphereGeometry(0.035, 6, 6);
+                        const dotMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.0 });
+                        const dot = new THREE.Mesh(dotGeo, dotMat);
+                        dot.position.set(-0.75 + j * 0.12, 0.4 + i * 0.78, 0.57);
+                        dot.userData.isLED = true;
+                        dot.userData.blinkPhase = Math.random() * Math.PI * 2;
+                        dot.userData.blinkSpeed = 1 + Math.random() * 4;
+                        group.add(dot);
+                    }
+                }
+
+                // Processing glow sphere (invisible until phase 3)
+                const glowGeo = new THREE.SphereGeometry(2.5, 16, 16);
+                const glowMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.0, side: THREE.BackSide });
+                const glow = new THREE.Mesh(glowGeo, glowMat);
+                glow.position.y = 2;
+                glow.userData.isProcessingGlow = true;
+                group.add(glow);
+
+                return group;
+            }
+
+            const pc = createPC();
+            pc.position.copy(PC_POS);
+            pc.rotation.y = 0.15;
+            scene.add(pc);
+
+            const server = createServer();
+            server.position.copy(SERVER_POS);
+            server.rotation.y = -0.15;
+            scene.add(server);
+
+            // Ground grid
+            const gridHelper = new THREE.GridHelper(50, 70, 0x111111, 0x111111);
+            gridHelper.position.y = -2;
+            gridHelper.material.transparent = true;
+            gridHelper.material.opacity = 0.12;
+            scene.add(gridHelper);
+
+            // ==========================================
+            // LAYER 2: LIVING TENDRILS
+            // ==========================================
+            const TENDRIL_PRIMARY = 3;
+            const TENDRIL_SECONDARY = 5;
+            const TENDRIL_MICRO = 8;
+            const tendrils = [];
+            const tendrilMeshes = [];
+
+            function createTendril(yOff, zOff, thickness, segments, type) {
+                const controlPoints = [];
+                const numPts = segments + 1;
+                for (let i = 0; i < numPts; i++) {
+                    const frac = i / segments;
+                    const x = PC_POS.x + 2 + frac * (SERVER_POS.x - PC_POS.x - 4);
+                    const y = yOff + Math.sin(frac * Math.PI) * (0.3 + Math.random() * 0.5);
+                    const z = zOff + Math.sin(frac * Math.PI * 2) * 0.3;
+                    controlPoints.push(new THREE.Vector3(x, y, z));
+                }
+
+                const data = {
+                    controlPoints,
+                    originalPoints: controlPoints.map(p => p.clone()),
+                    type,
+                    phaseOffset: Math.random() * Math.PI * 2,
+                    speed: type === 'primary' ? 0.4 : type === 'secondary' ? 0.6 : 0.9,
+                    amplitude: type === 'primary' ? 0.5 : type === 'secondary' ? 0.35 : 0.15,
+                    thickness,
+                    growth: 0.0,        // 0 = retracted, 1 = fully extended
+                    targetGrowth: 0.0,
+                    strikeTimer: 0,
+                    corruptionTimer: 0
+                };
+
+                const curve = new THREE.CatmullRomCurve3(controlPoints);
+                const tubeGeo = new THREE.TubeGeometry(curve, segments * 6, thickness, type === 'micro' ? 4 : 8, false);
+                const tubeMat = new THREE.MeshBasicMaterial({
+                    color: 0xffffff,
+                    wireframe: type !== 'primary',
+                    transparent: true,
+                    opacity: 0.0
+                });
+                const mesh = new THREE.Mesh(tubeGeo, tubeMat);
+                mesh.renderOrder = 1;
+                scene.add(mesh);
+
+                tendrils.push(data);
+                tendrilMeshes.push(mesh);
+                return data;
+            }
+
+            // Primary tendrils (thick, main connections)
+            for (let i = 0; i < TENDRIL_PRIMARY; i++) {
+                const yOff = (i - 1) * 1.2;
+                createTendril(yOff, (Math.random() - 0.5) * 1.5, 0.08 + Math.random() * 0.04, 16, 'primary');
+            }
+            // Secondary tendrils (thinner, splitting off)
+            for (let i = 0; i < TENDRIL_SECONDARY; i++) {
+                const yOff = (i - TENDRIL_SECONDARY / 2) * 0.7;
+                const zOff = (Math.random() - 0.5) * 3;
+                createTendril(yOff, zOff, 0.03 + Math.random() * 0.02, 14, 'secondary');
+            }
+            // Micro tendrils (hair-like, random)
+            for (let i = 0; i < TENDRIL_MICRO; i++) {
+                const yOff = (Math.random() - 0.5) * 4;
+                const zOff = (Math.random() - 0.5) * 4;
+                createTendril(yOff, zOff, 0.008 + Math.random() * 0.012, 10, 'micro');
+            }
+
+            // ==========================================
+            // LAYER 3: PARTICLES (InstancedMesh)
+            // ==========================================
+            // Outgoing packets (PCâ†’Server)
+            const OUTGOING_COUNT = 60;
+            const outgoingGeo = new THREE.SphereGeometry(0.04, 8, 8);
+            const outgoingMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 });
+            const outgoingMesh = new THREE.InstancedMesh(outgoingGeo, outgoingMat, OUTGOING_COUNT);
+            outgoingMesh.renderOrder = 3;
+            scene.add(outgoingMesh);
+
+            // Incoming packets (Serverâ†’PC) â€” larger, brighter
+            const INCOMING_COUNT = 40;
+            const incomingGeo = new THREE.SphereGeometry(0.07, 8, 8);
+            const incomingMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 });
+            const incomingMesh = new THREE.InstancedMesh(incomingGeo, incomingMat, INCOMING_COUNT);
+            incomingMesh.renderOrder = 3;
+            scene.add(incomingMesh);
+
+            // Ambient data dust
+            const DUST_COUNT = 600;
+            const dustGeo = new THREE.BufferGeometry();
+            const dustPositions = new Float32Array(DUST_COUNT * 3);
+            const dustData = [];
+            for (let i = 0; i < DUST_COUNT; i++) {
+                dustPositions[i * 3] = (Math.random() - 0.5) * 40;
+                dustPositions[i * 3 + 1] = (Math.random() - 0.5) * 20;
+                dustPositions[i * 3 + 2] = (Math.random() - 0.5) * 30;
+                dustData.push({ phase: Math.random() * Math.PI * 2, speed: 0.002 + Math.random() * 0.005 });
+            }
+            dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+            const dustMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.025, transparent: true, opacity: 0.15, blending: THREE.AdditiveBlending, sizeAttenuation: true });
+            const dustParticles = new THREE.Points(dustGeo, dustMat);
+            dustParticles.renderOrder = 3;
+            scene.add(dustParticles);
+
+            // Particle data arrays
+            const outgoingData = [];
+            for (let i = 0; i < OUTGOING_COUNT; i++) {
+                outgoingData.push({
+                    t: Math.random(),
+                    tendrilIdx: Math.floor(Math.random() * TENDRIL_PRIMARY),
+                    speed: 0.003 + Math.random() * 0.005,
+                    active: false,
+                    offset: new THREE.Vector3((Math.random() - 0.5) * 0.15, (Math.random() - 0.5) * 0.15, (Math.random() - 0.5) * 0.15)
+                });
+            }
+            const incomingData = [];
+            for (let i = 0; i < INCOMING_COUNT; i++) {
+                incomingData.push({
+                    t: 1.0,
+                    tendrilIdx: Math.floor(Math.random() * TENDRIL_PRIMARY),
+                    speed: 0.004 + Math.random() * 0.006,
+                    active: false,
+                    offset: new THREE.Vector3((Math.random() - 0.5) * 0.2, (Math.random() - 0.5) * 0.2, (Math.random() - 0.5) * 0.2)
+                });
+            }
+
+            const dummyMatrix = new THREE.Matrix4();
+            const dummyPos = new THREE.Vector3();
+            const hideMatrix = new THREE.Matrix4().makeTranslation(0, -100, 0);
+
+            // ==========================================
+            // ECHO EFFECT (after-image trails)
+            // ==========================================
+            const echoTrails = [];
+            const ECHO_MAX = 30;
+            const echoGeo = new THREE.SphereGeometry(0.03, 4, 4);
+            const echoMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.15 });
+            const echoInstanced = new THREE.InstancedMesh(echoGeo, echoMat, ECHO_MAX);
+            echoInstanced.renderOrder = 2;
+            scene.add(echoInstanced);
+            for (let i = 0; i < ECHO_MAX; i++) {
+                echoTrails.push({ pos: new THREE.Vector3(0, -100, 0), life: 0 });
+                echoInstanced.setMatrixAt(i, hideMatrix);
+            }
+            let echoIdx = 0;
+
+            function addEcho(pos) {
+                echoTrails[echoIdx].pos.copy(pos);
+                echoTrails[echoIdx].life = 1.0;
+                echoIdx = (echoIdx + 1) % ECHO_MAX;
+            }
+
+            // ==========================================
+            // PHASE SYSTEM
+            // ==========================================
+            function getPhase(cycleT) {
+                if (cycleT < 0.25) return { name: 'awakening', progress: cycleT / 0.25 };
+                if (cycleT < 0.50) return { name: 'hunt', progress: (cycleT - 0.25) / 0.25 };
+                if (cycleT < 0.75) return { name: 'processing', progress: (cycleT - 0.50) / 0.25 };
+                return { name: 'return', progress: (cycleT - 0.75) / 0.25 };
+            }
+
+            // ==========================================
+            // VENOM EFFECTS STATE
+            // ==========================================
+            let nextStrikeTime = 2 + Math.random() * 3;
+            let strikeTarget = -1;
+            let consumeFlash = 0;
+            let corruptionActive = false;
+            let nextCorruptionTime = 5 + Math.random() * 4;
+
+            // ==========================================
+            // ANIMATION LOOP
+            // ==========================================
+            const clock = new THREE.Clock();
+
+            function animate() {
+                requestAnimationFrame(animate);
+                const elapsed = clock.getElapsedTime();
+                const delta = Math.min(clock.getDelta(), 0.05);
+
+                const cycleT = (elapsed % CYCLE_DURATION) / CYCLE_DURATION;
+                const phase = getPhase(cycleT);
+
+                // ---- CAMERA: 30Â° above, slow 60s orbit ----
+                const orbitAngle = (elapsed / 60) * Math.PI * 2;
+                const camRadius = 20;
+                const camHeight = 10;
+                // Subtle zoom toward action during peak phases
+                let zoomFactor = 0;
+                if (phase.name === 'processing') zoomFactor = Math.sin(phase.progress * Math.PI) * 2;
+                if (phase.name === 'hunt') zoomFactor = phase.progress * 1;
+
+                camera.position.x = Math.sin(orbitAngle) * (camRadius - zoomFactor);
+                camera.position.y = camHeight + Math.sin(elapsed * 0.15) * 0.5;
+                camera.position.z = Math.cos(orbitAngle) * (camRadius - zoomFactor);
+                camera.lookAt(0, 0, 0);
+
+                // ---- PHASE-BASED BEHAVIORS ----
+                let screenGlow = 0;
+                let serverPulse = 0;
+                let tendrilGrowthTarget = 0;
+                let outgoingActive = false;
+                let incomingActive = false;
+                let processingGlow = 0;
+
+                switch (phase.name) {
+                    case 'awakening':
+                        // PC flickers to life
+                        screenGlow = phase.progress * 0.6 * (0.7 + 0.3 * Math.sin(elapsed * 15));
+                        // Tendrils emerge slowly
+                        tendrilGrowthTarget = phase.progress * 0.4;
+                        // Particles start forming
+                        break;
+
+                    case 'hunt':
+                        screenGlow = 0.6 + 0.1 * Math.sin(elapsed * 3);
+                        // Tendrils accelerate growth, splitting
+                        tendrilGrowthTarget = 0.4 + phase.progress * 0.6;
+                        // Data packets travel outward
+                        outgoingActive = true;
+                        // Server heartbeat begins
+                        serverPulse = phase.progress * 0.5 * (0.5 + 0.5 * Math.sin(elapsed * 2));
+                        break;
+
+                    case 'processing':
+                        screenGlow = 0.5 + 0.1 * Math.sin(elapsed * 4);
+                        tendrilGrowthTarget = 1.0;
+                        outgoingActive = true;
+                        // Server flash at start of phase
+                        const flashT = phase.progress;
+                        if (flashT < 0.15) {
+                            processingGlow = flashT / 0.15;
+                            consumeFlash = 1 - flashT / 0.15;
+                        } else {
+                            processingGlow = Math.max(0, 1 - (flashT - 0.15) / 0.3) * 0.6;
+                        }
+                        serverPulse = 0.5 + 0.3 * Math.sin(elapsed * 4);
+                        // Incoming packets start forming
+                        if (phase.progress > 0.5) incomingActive = true;
+                        break;
+
+                    case 'return':
+                        screenGlow = 0.4 + 0.3 * Math.sin(elapsed * 6);
+                        tendrilGrowthTarget = 1.0 - phase.progress * 0.7;
+                        incomingActive = true;
+                        serverPulse = (1 - phase.progress) * 0.4;
+                        // PC flash when receiving data
+                        if (phase.progress > 0.6 && phase.progress < 0.7) {
+                            screenGlow = 1.0;
+                        }
+                        // Glitch at end of cycle
+                        if (phase.progress > 0.9) {
+                            glitchOverlay.classList.add('active');
+                            setTimeout(() => glitchOverlay.classList.remove('active'), 120);
+                        }
+                        break;
+                }
+
+                // ---- UPDATE PC SCREEN GLOW ----
+                pc.traverse(child => {
+                    if (child.userData.isScreen) {
+                        child.material.opacity = screenGlow * 0.7;
+                    }
+                    if (child.userData.isScreenEdge) {
+                        child.material.opacity = screenGlow * 0.5;
+                    }
+                });
+                pc.position.y = PC_POS.y + Math.sin(elapsed * 0.8) * 0.06;
+
+                // ---- UPDATE SERVER ----
+                server.traverse(child => {
+                    if (child.userData.isLED) {
+                        const blink = Math.sin(elapsed * child.userData.blinkSpeed + child.userData.blinkPhase);
+                        child.material.opacity = (blink > 0 ? 0.9 : 0.05) * Math.max(serverPulse * 2, tendrilGrowthTarget * 0.5);
+                    }
+                    if (child.userData.isProcessingGlow) {
+                        child.material.opacity = processingGlow * 0.15;
+                        child.scale.setScalar(1 + processingGlow * 0.5);
+                    }
+                });
+                server.position.y = SERVER_POS.y + Math.sin(elapsed * 0.6 + 1) * 0.06;
+
+                // Consume flash: brief scene-wide effect
+                if (consumeFlash > 0) {
+                    bloomPass.strength = 1.2 + consumeFlash * 2.5;
+                    consumeFlash *= 0.92;
+                    if (consumeFlash < 0.01) consumeFlash = 0;
+                } else {
+                    bloomPass.strength = 1.2;
+                }
+
+                // ---- UPDATE TENDRILS ----
+                // Strike effect timer
+                nextStrikeTime -= delta;
+                if (nextStrikeTime <= 0 && phase.name === 'hunt') {
+                    strikeTarget = Math.floor(Math.random() * tendrils.length);
+                    tendrils[strikeTarget].strikeTimer = 0.4;
+                    nextStrikeTime = 3 + Math.random() * 4;
+                }
+
+                // Corruption effect timer
+                nextCorruptionTime -= delta;
+                if (nextCorruptionTime <= 0) {
+                    corruptionActive = true;
+                    nextCorruptionTime = 6 + Math.random() * 6;
+                    setTimeout(() => { corruptionActive = false; }, 300);
+                }
+
+                for (let t = 0; t < tendrils.length; t++) {
+                    const td = tendrils[t];
+                    const pts = td.controlPoints;
+                    const orig = td.originalPoints;
+
+                    // Smoothly interpolate growth
+                    td.growth += (tendrilGrowthTarget - td.growth) * delta * 2;
+                    const actualGrowth = Math.max(0, Math.min(1, td.growth));
+
+                    // Strike effect
+                    if (td.strikeTimer > 0) {
+                        td.strikeTimer -= delta;
+                    }
+                    const strikeMult = td.strikeTimer > 0 ? 3 + Math.sin(td.strikeTimer * 30) * 2 : 1;
+
+                    // Animate control points with simplex noise
+                    for (let i = 1; i < pts.length - 1; i++) {
+                        const frac = i / (pts.length - 1);
+
+                        // Only animate up to the growth point
+                        if (frac > actualGrowth) {
+                            // Retract beyond growth
+                            const retractT = Math.max(0, 1 - (frac - actualGrowth) * 10);
+                            pts[i].x = orig[0].x + (orig[i].x - orig[0].x) * retractT;
+                            pts[i].y = orig[0].y + (orig[i].y - orig[0].y) * retractT;
+                            pts[i].z = orig[0].z + (orig[i].z - orig[0].z) * retractT;
+                            continue;
+                        }
+
+                        const noiseX = simplex.noise3D(frac * 2, elapsed * td.speed * 0.8 + td.phaseOffset, t * 0.5);
+                        const noiseY = simplex.noise3D(frac * 2 + 10, elapsed * td.speed * 0.6 + td.phaseOffset, t * 0.5);
+                        const noiseZ = simplex.noise3D(frac * 2 + 20, elapsed * td.speed * 0.7 + td.phaseOffset, t * 0.5);
+
+                        // Corruption: twist unnaturally
+                        let corruptMult = 1;
+                        if (corruptionActive && t % 3 === 0) {
+                            corruptMult = 2 + Math.sin(elapsed * 20 + frac * 15) * 3;
+                        }
+
+                        pts[i].x = orig[i].x + noiseX * td.amplitude * strikeMult * corruptMult * 0.5;
+                        pts[i].y = orig[i].y + noiseY * td.amplitude * strikeMult * corruptMult;
+                        pts[i].z = orig[i].z + noiseZ * td.amplitude * strikeMult * 0.6;
+                    }
+
+                    // Rebuild tube geometry
+                    const curve = new THREE.CatmullRomCurve3(pts);
+                    const oldGeo = tendrilMeshes[t].geometry;
+                    const segs = td.type === 'primary' ? 96 : td.type === 'secondary' ? 64 : 40;
+                    const radSegs = td.type === 'primary' ? 8 : td.type === 'secondary' ? 6 : 4;
+                    tendrilMeshes[t].geometry = new THREE.TubeGeometry(curve, segs, td.thickness, radSegs, false);
+                    oldGeo.dispose();
+
+                    // Opacity based on type and growth
+                    const baseOp = td.type === 'primary' ? 0.20 : td.type === 'secondary' ? 0.10 : 0.05;
+                    const pulse = 0.5 + 0.5 * Math.sin(elapsed * td.speed + td.phaseOffset);
+                    tendrilMeshes[t].material.opacity = baseOp * actualGrowth * (0.6 + pulse * 0.4);
+                }
+
+                // ---- UPDATE OUTGOING PARTICLES (PCâ†’Server) ----
+                for (let i = 0; i < OUTGOING_COUNT; i++) {
+                    const pd = outgoingData[i];
+                    if (outgoingActive && !pd.active && Math.random() < 0.02) {
+                        pd.active = true;
+                        pd.t = 0;
+                        pd.tendrilIdx = Math.floor(Math.random() * TENDRIL_PRIMARY);
+                    }
+                    if (pd.active) {
+                        pd.t += pd.speed * 1.2;
+                        if (pd.t >= 1) {
+                            pd.active = false;
+                            outgoingMesh.setMatrixAt(i, hideMatrix);
+                        } else {
+                            const td = tendrils[pd.tendrilIdx];
+                            if (td.growth > 0.2) {
+                                const curve = new THREE.CatmullRomCurve3(td.controlPoints);
+                                const pt = curve.getPoint(Math.min(pd.t, td.growth));
+                                dummyPos.set(
+                                    pt.x + pd.offset.x * Math.sin(elapsed + i),
+                                    pt.y + pd.offset.y * Math.cos(elapsed * 0.8 + i),
+                                    pt.z + pd.offset.z
+                                );
+                                dummyMatrix.makeTranslation(dummyPos.x, dummyPos.y, dummyPos.z);
+                                outgoingMesh.setMatrixAt(i, dummyMatrix);
+                                // Echo trail
+                                if (i % 3 === 0) addEcho(dummyPos);
+                            } else {
+                                outgoingMesh.setMatrixAt(i, hideMatrix);
+                            }
+                        }
+                    } else {
+                        outgoingMesh.setMatrixAt(i, hideMatrix);
+                    }
+                }
+                outgoingMesh.instanceMatrix.needsUpdate = true;
+
+                // ---- UPDATE INCOMING PARTICLES (Serverâ†’PC) ----
+                for (let i = 0; i < INCOMING_COUNT; i++) {
+                    const pd = incomingData[i];
+                    if (incomingActive && !pd.active && Math.random() < 0.025) {
+                        pd.active = true;
+                        pd.t = 1;
+                        pd.tendrilIdx = Math.floor(Math.random() * TENDRIL_PRIMARY);
+                    }
+                    if (pd.active) {
+                        pd.t -= pd.speed * 1.5; // faster, more aggressive
+                        if (pd.t <= 0) {
+                            pd.active = false;
+                            incomingMesh.setMatrixAt(i, hideMatrix);
+                        } else {
+                            const td = tendrils[pd.tendrilIdx];
+                            if (td.growth > 0.3) {
+                                const curve = new THREE.CatmullRomCurve3(td.controlPoints);
+                                const pt = curve.getPoint(Math.min(pd.t, td.growth));
+                                dummyPos.set(
+                                    pt.x + pd.offset.x * Math.sin(elapsed * 1.2 + i),
+                                    pt.y + pd.offset.y * Math.cos(elapsed + i),
+                                    pt.z + pd.offset.z
+                                );
+                                dummyMatrix.makeTranslation(dummyPos.x, dummyPos.y, dummyPos.z);
+                                incomingMesh.setMatrixAt(i, dummyMatrix);
+                                if (i % 2 === 0) addEcho(dummyPos);
+                            } else {
+                                incomingMesh.setMatrixAt(i, hideMatrix);
+                            }
+                        }
+                    } else {
+                        incomingMesh.setMatrixAt(i, hideMatrix);
+                    }
+                }
+                incomingMesh.instanceMatrix.needsUpdate = true;
+
+                // ---- UPDATE ECHO TRAILS ----
+                for (let i = 0; i < ECHO_MAX; i++) {
+                    const e = echoTrails[i];
+                    if (e.life > 0) {
+                        e.life -= delta * 3;
+                        dummyMatrix.makeTranslation(e.pos.x, e.pos.y, e.pos.z);
+                        const s = e.life * 0.5;
+                        dummyMatrix.scale(new THREE.Vector3(s, s, s));
+                        echoInstanced.setMatrixAt(i, dummyMatrix);
+                    } else {
+                        echoInstanced.setMatrixAt(i, hideMatrix);
+                    }
+                }
+                echoInstanced.instanceMatrix.needsUpdate = true;
+                echoMat.opacity = 0.12;
+
+                // ---- UPDATE AMBIENT DUST ----
+                const dustArr = dustParticles.geometry.attributes.position.array;
+                for (let i = 0; i < DUST_COUNT; i++) {
+                    const dd = dustData[i];
+                    dustArr[i * 3 + 1] += Math.sin(elapsed * dd.speed * 8 + dd.phase) * 0.001;
+                    dustArr[i * 3] += Math.cos(elapsed * dd.speed * 4 + dd.phase) * 0.0008;
+                }
+                dustParticles.geometry.attributes.position.needsUpdate = true;
+
+                // ---- RENDER WITH BLOOM ----
+                composer.render();
+            }
+
+            animate();
+
+            // ==========================================
+            // RESIZE HANDLER
+            // ==========================================
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                composer.setSize(window.innerWidth, window.innerHeight);
+                bloomPass.setSize(window.innerWidth, window.innerHeight);
+            });
+        })();
+    </script>
+</body>
+
+</html>
