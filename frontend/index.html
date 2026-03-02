@@ -1,222 +1,262 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html class="dark" lang="en">
 
 <head>
-  <meta charset="utf-8" />
-  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-  <title>Cobalt Style ScrapeAgent Landing Page</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
-  <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            "background-dark": "#000000",
-            "surface-dark": "#111111",
-            "border-dark": "#333333",
-            "text-dim": "#888888",
-          },
-          fontFamily: {
-            mono: ["Geist Mono", "Fira Code", "monospace"],
-            sans: ["Inter", "sans-serif"],
-          },
-          borderRadius: {
-            DEFAULT: "0.5rem",
-            'pill': '9999px',
-          },
-          animation: {
-            'float': 'float 6s ease-in-out infinite',
-          },
-          keyframes: {
-            float: {
-              '0%, 100%': { transform: 'translateY(0)' },
-              '50%': { transform: 'translateY(-10px)' },
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>ScrapeAgent</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "background-dark": "#000000",
+                        "surface-dark": "#111111",
+                        "border-dark": "#333333",
+                        "text-dim": "#888888",
+                    },
+                    fontFamily: {
+                        mono: ["Geist Mono", "Fira Code", "monospace"],
+                        sans: ["Inter", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.5rem",
+                        'pill': '9999px',
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                },
+            },
+        };
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Fira+Code:wght@400;500&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&amp;display=swap" rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000;
+        }
+
+        .font-mono {
+            font-family: 'Geist Mono', 'Fira Code', monospace;
+        }
+
+        .glass-panel {
+            background: rgba(17, 17, 17, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .tab-active {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+
+        .tab-inactive {
+            background-color: transparent;
+            color: #6b7280;
+        }
+    </style>
+    <script>
+        function switchTab(tab) {
+            const cloneBtn = document.getElementById('btn-tab-clone');
+            const hostBtn = document.getElementById('btn-tab-host');
+            const cloneCode = document.getElementById('api-code');
+            const hostCode = document.getElementById('json-code');
+
+            if (tab === 'clone') {
+                cloneCode.style.display = 'block';
+                hostCode.style.display = 'none';
+
+                cloneBtn.classList.add('bg-white/5', 'text-white');
+                cloneBtn.classList.remove('text-gray-500');
+
+                hostBtn.classList.remove('bg-white/5', 'text-white');
+                hostBtn.classList.add('text-gray-500');
+            } else {
+                cloneCode.style.display = 'none';
+                hostCode.style.display = 'block';
+
+                hostBtn.classList.add('bg-white/5', 'text-white');
+                hostBtn.classList.remove('text-gray-500');
+
+                cloneBtn.classList.remove('bg-white/5', 'text-white');
+                cloneBtn.classList.add('text-gray-500');
             }
-          }
-        },
-      },
-    };
-  </script>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Fira+Code:wght@400;500&amp;display=swap"
-    rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&amp;display=swap" rel="stylesheet" />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
-    rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #000000;
-    }
-
-    .font-mono {
-      font-family: 'Geist Mono', 'Fira Code', monospace;
-    }
-
-    .glass-panel {
-      background: rgba(17, 17, 17, 0.6);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-    }
-  </style>
+        }
+    </script>
 </head>
 
 <body class="bg-background-dark text-gray-100 min-h-screen flex flex-col selection:bg-white selection:text-black">
-  <nav class="w-full fixed top-0 z-50 bg-background-dark/80 backdrop-blur-md border-b border-white/5">
-    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span class="material-symbols-outlined text-white text-xl">dataset</span>
-        <span class="font-mono font-bold text-sm tracking-tight">ScrapeAgent</span>
-      </div>
-      <div class="flex items-center gap-8">
-        <a class="font-mono text-sm text-gray-400 hover:text-white transition-colors" href="#">docs</a>
-        <a class="font-mono text-sm text-gray-400 hover:text-white transition-colors" href="#">pricing</a>
-        <a class="font-mono text-sm text-gray-400 hover:text-white transition-colors" href="#">sign in</a>
-      </div>
-    </div>
-  </nav>
-  <main class="flex-1 flex flex-col items-center pt-32 pb-20 px-6 relative">
-    <div class="mb-8 animate-fade-in-up">
-      <div
-        class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm">
-        <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
-        <span class="font-mono text-xs text-gray-400 tracking-wide">the developer-first scraping agent</span>
-      </div>
-    </div>
-    <div class="mb-8 relative animate-float">
-      <svg class="text-white drop-shadow-[0_0_25px_rgba(255,255,255,0.15)]" fill="none" height="140" viewBox="0 0 24 24"
-        width="140" xmlns="http://www.w3.org/2000/svg">
-        <path class="opacity-10"
-          d="M12 2C8 2 4 5 4 9C4 13.5 7 18 12 22C17 18 20 13.5 20 9C20 5 16 2 12 2ZM12 4C14.5 4 17 6 17 9C17 12 15 15 12 18C9 15 7 12 7 9C7 6 9.5 4 12 4Z"
-          stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="0.5"></path>
-        <path d="M15.5 8.5C15.5 8.5 14 9.5 12 9.5C10 9.5 8.5 8.5 8.5 8.5" stroke="currentColor" stroke-linecap="round"
-          stroke-linejoin="round" stroke-width="1.5"></path>
-        <path d="M9 11.5L8 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
-        </path>
-        <path d="M15 11.5L16 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-          stroke-width="1.5"></path>
-        <path d="M6 7L3 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
-        </path>
-        <path d="M18 7L21 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
-        </path>
-        <circle cx="9" cy="7" fill="currentColor" r="1"></circle>
-        <circle cx="15" cy="7" fill="currentColor" r="1"></circle>
-      </svg>
-    </div>
-    <h1
-      class="text-4xl md:text-6xl font-mono font-bold text-center text-white tracking-tight mb-10 max-w-3xl leading-tight">
-      scrape any site with precision.
-    </h1>
-    <div class="flex flex-col sm:flex-row items-center gap-4 mb-20">
-      <button
-        class="h-12 px-8 rounded-full bg-white text-black font-medium text-sm hover:scale-105 transition-transform duration-200">
-        get started now
-      </button>
-      <button
-        class="h-12 px-8 rounded-full border border-white/20 hover:border-white text-white font-mono text-sm flex items-center gap-2 transition-colors duration-200 group">
-        <span class="material-symbols-outlined text-lg group-hover:rotate-12 transition-transform">code</span>
-        view on github
-      </button>
-    </div>
-    <div class="w-full max-w-4xl relative group">
-      <div
-        class="absolute -inset-0.5 bg-gradient-to-b from-white/10 to-transparent rounded-2xl opacity-50 blur-sm pointer-events-none">
-      </div>
-      <div class="relative bg-surface-dark border border-white/10 rounded-xl overflow-hidden shadow-2xl">
-        <div class="h-8 bg-black/50 border-b border-white/5 flex items-center px-4 gap-2">
-          <div class="w-2.5 h-2.5 rounded-full bg-red-500/90"></div>
-          <div class="w-2.5 h-2.5 rounded-full bg-yellow-400/90"></div>
-          <div class="w-2.5 h-2.5 rounded-full bg-green-500/90"></div>
+    <nav class="w-full fixed top-0 z-50 bg-background-dark/80 backdrop-blur-md border-b border-white/5">
+        <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-white text-xl">dataset</span>
+                <span class="font-mono font-bold text-sm tracking-tight">ScrapeAgent</span>
+            </div>
+            <div class="flex items-center gap-8">
+                <a class="font-mono text-sm text-gray-400 hover:text-white transition-colors" href="#">docs</a>
+                <a class="font-mono text-sm text-gray-400 hover:text-white transition-colors" href="#">pricing</a>
+                <a class="font-mono text-sm text-gray-400 hover:text-white transition-colors" href="#">sign in</a>
+            </div>
         </div>
-        <div class="p-8 md:p-12 flex flex-col items-center justify-center min-h-[300px] bg-black/40">
-          <div class="w-full max-w-xl relative">
-            <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-              <span class="material-symbols-outlined text-gray-500">link</span>
-            </div>
-            <input
-              class="w-full bg-black border border-white/10 text-gray-300 font-mono text-sm rounded-full py-4 pl-12 pr-4 focus:ring-0 focus:border-white/30 placeholder-gray-600 transition-all pointer-events-none"
-              disabled="" placeholder="https://example.com/product" type="text" value="https://example.com/products" />
-          </div>
-          <div class="flex flex-wrap justify-center gap-3 mt-6 opacity-60">
+    </nav>
+    <main class="flex-1 flex flex-col items-center pt-32 pb-20 px-6 relative">
+        <div class="mb-8 animate-fade-in-up">
             <div
-              class="h-8 px-4 rounded-full bg-white/5 border border-white/10 flex items-center gap-2 text-xs font-mono text-gray-400">
-              <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
-              render js
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                <span class="font-mono text-xs text-gray-400 tracking-wide">the developer-first scraping agent</span>
             </div>
-            <div
-              class="h-8 px-4 rounded-full bg-white/5 border border-white/10 flex items-center gap-2 text-xs font-mono text-gray-400">
-              <span class="material-symbols-outlined text-[14px]">data_object</span>
-              json output
-            </div>
-            <div
-              class="h-8 px-4 rounded-full bg-white/5 border border-white/10 flex items-center gap-2 text-xs font-mono text-gray-400">
-              <span class="material-symbols-outlined text-[14px]">bolt</span>
-              turbo mode
-            </div>
-          </div>
-          <div class="mt-8 flex gap-4">
-            <div class="w-32 h-2 rounded bg-white/5"></div>
-            <div class="w-24 h-2 rounded bg-white/5"></div>
-            <div class="w-40 h-2 rounded bg-white/5"></div>
-          </div>
-          <div class="mt-2 flex gap-4">
-            <div class="w-20 h-2 rounded bg-white/5"></div>
-            <div class="w-48 h-2 rounded bg-white/5"></div>
-          </div>
         </div>
-      </div>
-    </div>
-  </main>
-  <section class="border-t border-white/5 bg-black py-20">
-    <div class="max-w-6xl mx-auto px-6">
-      <p class="text-center text-gray-500 text-sm font-mono uppercase tracking-widest mb-12">Trusted by engineering
-        teams at</p>
-      <div
-        class="flex flex-wrap justify-center items-center gap-10 md:gap-20 opacity-50 grayscale hover:opacity-100 transition-all duration-500">
-        <div class="text-2xl font-bold tracking-tighter text-white font-sans">LINEAR</div>
-        <div class="text-2xl font-bold tracking-tighter italic text-white font-sans">Vercel</div>
-        <div class="text-2xl font-bold tracking-tighter text-white font-sans">Stripe</div>
-        <div class="text-2xl font-bold tracking-tighter underline text-white font-sans">Supabase</div>
-        <div class="text-2xl font-bold tracking-tighter text-white font-sans">RAILWAY</div>
-      </div>
-    </div>
-  </section>
+        <div class="mb-8 relative animate-float">
+            <svg class="text-white drop-shadow-[0_0_25px_rgba(255,255,255,0.15)]" fill="none" height="140"
+                viewBox="0 0 24 24" width="140" xmlns="http://www.w3.org/2000/svg">
+                <path class="opacity-10"
+                    d="M12 2C8 2 4 5 4 9C4 13.5 7 18 12 22C17 18 20 13.5 20 9C20 5 16 2 12 2ZM12 4C14.5 4 17 6 17 9C17 12 15 15 12 18C9 15 7 12 7 9C7 6 9.5 4 12 4Z"
+                    stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="0.5"></path>
+                <path d="M15.5 8.5C15.5 8.5 14 9.5 12 9.5C10 9.5 8.5 8.5 8.5 8.5" stroke="currentColor"
+                    stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path>
+                <path d="M9 11.5L8 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                    stroke-width="1.5">
+                </path>
+                <path d="M15 11.5L16 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                    stroke-width="1.5"></path>
+                <path d="M6 7L3 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                    stroke-width="1.5">
+                </path>
+                <path d="M18 7L21 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                    stroke-width="1.5">
+                </path>
+                <circle cx="9" cy="7" fill="currentColor" r="1"></circle>
+                <circle cx="15" cy="7" fill="currentColor" r="1"></circle>
+            </svg>
+        </div>
+        <h1
+            class="text-4xl md:text-6xl font-mono font-bold text-center text-white tracking-tight mb-10 max-w-3xl leading-tight">
+            scrape any site with precision.
+        </h1>
+        <div class="flex flex-col sm:flex-row items-center gap-4 mb-20">
+            <button
+                class="h-12 px-8 rounded-full bg-white text-black font-medium text-sm hover:scale-105 transition-transform duration-200">
+                get started now
+            </button>
+            <button
+                class="h-12 px-8 rounded-full border border-white/20 hover:border-white text-white font-mono text-sm flex items-center gap-2 transition-colors duration-200 group">
+                <span class="material-symbols-outlined text-lg group-hover:rotate-12 transition-transform">code</span>
+                view on github
+            </button>
+        </div>
+        <div class="w-full max-w-4xl relative group">
+            <div
+                class="absolute -inset-0.5 bg-gradient-to-b from-white/10 to-transparent rounded-2xl opacity-50 blur-sm pointer-events-none">
+            </div>
+            <div class="relative bg-surface-dark border border-white/10 rounded-xl overflow-hidden shadow-2xl">
+                <div class="h-8 bg-black/50 border-b border-white/5 flex items-center px-4 gap-2">
+                    <div class="w-2.5 h-2.5 rounded-full bg-red-500/90"></div>
+                    <div class="w-2.5 h-2.5 rounded-full bg-yellow-400/90"></div>
+                    <div class="w-2.5 h-2.5 rounded-full bg-green-500/90"></div>
+                </div>
+                <div class="p-8 md:p-12 flex flex-col items-center justify-center min-h-[300px] bg-black/40">
+                    <div class="w-full max-w-xl relative">
+                        <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+                            <span class="material-symbols-outlined text-gray-500">link</span>
+                        </div>
+                        <input
+                            class="w-full bg-black border border-white/10 text-gray-300 font-mono text-sm rounded-full py-4 pl-12 pr-4 focus:ring-0 focus:border-white/30 placeholder-gray-600 transition-all pointer-events-none"
+                            disabled="" placeholder="https://example.com/product" type="text"
+                            value="https://example.com/products" />
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-3 mt-6 opacity-60">
+                        <div
+                            class="h-8 px-4 rounded-full bg-white/5 border border-white/10 flex items-center gap-2 text-xs font-mono text-gray-400">
+                            <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
+                            render js
+                        </div>
+                        <div
+                            class="h-8 px-4 rounded-full bg-white/5 border border-white/10 flex items-center gap-2 text-xs font-mono text-gray-400">
+                            <span class="material-symbols-outlined text-[14px]">data_object</span>
+                            json output
+                        </div>
+                        <div
+                            class="h-8 px-4 rounded-full bg-white/5 border border-white/10 flex items-center gap-2 text-xs font-mono text-gray-400">
+                            <span class="material-symbols-outlined text-[14px]">bolt</span>
+                            turbo mode
+                        </div>
+                    </div>
+                    <div class="mt-8 flex gap-4">
+                        <div class="w-32 h-2 rounded bg-white/5"></div>
+                        <div class="w-24 h-2 rounded bg-white/5"></div>
+                        <div class="w-40 h-2 rounded bg-white/5"></div>
+                    </div>
+                    <div class="mt-2 flex gap-4">
+                        <div class="w-20 h-2 rounded bg-white/5"></div>
+                        <div class="w-48 h-2 rounded bg-white/5"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <section class="border-t border-white/5 bg-black py-20">
+        <div class="max-w-6xl mx-auto px-6 text-center">
+            <p class="text-gray-500 text-sm font-mono uppercase tracking-widest mb-4">Trusted by engineering teams</p>
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-white/5 bg-white/5">
+                <span class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></span>
+                <span class="font-mono text-sm text-gray-400">Success stories coming soon...</span>
+            </div>
+        </div>
+    </section>
 
-  <section class="py-24 px-6 bg-black border-t border-white/5">
-    <div class="max-w-6xl mx-auto flex flex-col lg:flex-row gap-16 items-center">
-      <div class="flex-1 space-y-6">
-        <h2 class="text-3xl md:text-5xl font-mono font-bold tracking-tight text-white mb-4">open source & built for
-          devs.</h2>
-        <p class="text-base text-gray-400 leading-relaxed font-sans max-w-lg">
-          ScrapeAgent is fully open source. Clone the repository, set up your environment variables,
-          and start scraping in minutes. Deploy to your infrastructure or run locally.
-        </p>
-      </div>
-      <div class="flex-1 w-full relative">
-        <div
-          class="absolute -inset-0.5 bg-gradient-to-b from-white/5 to-transparent rounded-xl opacity-50 blur-sm pointer-events-none">
-        </div>
-        <div class="relative bg-surface-dark rounded-xl border border-white/10 overflow-hidden shadow-2xl">
-          <div class="h-8 bg-black/50 border-b border-white/5 flex items-center px-4 justify-between">
-            <div class="flex gap-2">
-              <div class="w-2.5 h-2.5 rounded-full bg-red-500/90"></div>
-              <div class="w-2.5 h-2.5 rounded-full bg-yellow-400/90"></div>
-              <div class="w-2.5 h-2.5 rounded-full bg-green-500/90"></div>
+    <section class="py-24 px-6 bg-black border-t border-white/5">
+        <div class="max-w-6xl mx-auto flex flex-col lg:flex-row gap-16 items-center">
+            <div class="flex-1 space-y-6">
+                <h2 class="text-3xl md:text-5xl font-mono font-bold tracking-tight text-white mb-4">open source & built
+                    for
+                    devs.</h2>
+                <p class="text-base text-gray-400 leading-relaxed font-sans max-w-lg">
+                    ScrapeAgent is fully open source. Clone the repository, set up your environment variables,
+                    and start scraping in minutes. Deploy to your infrastructure or run locally.
+                </p>
             </div>
-            <div class="flex">
-              <button class="px-4 py-1 text-[10px] font-mono border-x border-white/5 bg-white/5 text-white"
-                onclick="document.getElementById('api-code').style.display='block'; document.getElementById('json-code').style.display='none';">HOW
-                TO CLONE</button>
-              <button
-                class="px-4 py-1 text-[10px] font-mono border-r border-white/5 text-gray-500 hover:text-white transition-colors"
-                onclick="document.getElementById('api-code').style.display='none'; document.getElementById('json-code').style.display='block';">HOW
-                TO HOST</button>
-            </div>
-          </div>
-          <div id="api-code" class="p-6 font-mono text-sm leading-relaxed overflow-x-auto bg-black/40 min-h-[220px]">
-            <pre class="text-gray-300"><span class="text-gray-600"># 1. Clone / Navigate to the project</span>
+            <div class="flex-1 w-full relative">
+                <div
+                    class="absolute -inset-0.5 bg-gradient-to-b from-white/5 to-transparent rounded-xl opacity-50 blur-sm pointer-events-none">
+                </div>
+                <div class="relative bg-surface-dark rounded-xl border border-white/10 overflow-hidden shadow-2xl">
+                    <div class="h-8 bg-black/50 border-b border-white/5 flex items-center px-4 justify-between">
+                        <div class="flex gap-2">
+                            <div class="w-2.5 h-2.5 rounded-full bg-red-500/90"></div>
+                            <div class="w-2.5 h-2.5 rounded-full bg-yellow-400/90"></div>
+                            <div class="w-2.5 h-2.5 rounded-full bg-green-500/90"></div>
+                        </div>
+                        <div class="flex">
+                            <button id="btn-tab-clone"
+                                class="px-4 py-1 text-[10px] font-mono border-x border-white/5 bg-white/5 text-white"
+                                onclick="switchTab('clone')">HOW
+                                TO CLONE</button>
+                            <button id="btn-tab-host"
+                                class="px-4 py-1 text-[10px] font-mono border-r border-white/5 text-gray-500 hover:text-white transition-colors"
+                                onclick="switchTab('host')">HOW
+                                TO HOST</button>
+                        </div>
+                    </div>
+                    <div id="api-code"
+                        class="p-6 font-mono text-sm leading-relaxed overflow-x-auto bg-black/40 min-h-[220px]">
+                        <pre class="text-gray-300"><span class="text-gray-600"># 1. Clone / Navigate to the project</span>
 <span class="text-white font-medium">cd</span> <span class="text-gray-400">"https://github.com/kwekudzata/ScrapeAgent"</span>
 
 <span class="text-gray-600"># 2. Set up environment variables</span>
@@ -228,10 +268,10 @@ pip install -r requirements.txt
 
 <span class="text-gray-600"># 4. Start the backend server</span>
 python main.py</pre>
-          </div>
-          <div id="json-code" style="display:none;"
-            class="p-6 font-mono text-sm leading-relaxed overflow-x-auto bg-black/40 min-h-[220px]">
-            <pre class="text-gray-300"><span class="text-gray-600"># Backend (Render / Railway)</span>
+                    </div>
+                    <div id="json-code" style="display:none;"
+                        class="p-6 font-mono text-sm leading-relaxed overflow-x-auto bg-black/40 min-h-[220px]">
+                        <pre class="text-gray-300"><span class="text-gray-600"># Backend (Render / Railway)</span>
 <span class="text-white font-medium">1.</span> Push backend/ to Git repository
 <span class="text-white font-medium">2.</span> Create Web Service on Render/Railway
 <span class="text-white font-medium">3.</span> Build: pip install -r requirements.txt
@@ -241,35 +281,36 @@ python main.py</pre>
 <span class="text-white font-medium">1.</span> Push frontend/ to Git repository
 <span class="text-white font-medium">2.</span> Deploy as static site on Vercel/Netlify
 <span class="text-white font-medium">3.</span> Update API_BASE in index.html</pre>
-          </div>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="py-32 px-6 bg-black border-t border-white/5">
-    <div class="max-w-4xl mx-auto text-center">
-      <h2 class="text-4xl md:text-6xl font-mono font-bold tracking-tight mb-8 text-white">ready to automate?</h2>
-      <p class="text-lg text-gray-500 mb-12 font-sans">Join 50,000+ developers extracting billions of data points every
-        month.</p>
-      <form
-        class="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto p-2 bg-white/[0.03] border border-white/10 rounded-2xl sm:rounded-full shadow-xl backdrop-blur-sm">
-        <input
-          class="bg-transparent border-none focus:ring-0 text-white px-6 py-4 flex-1 rounded-full outline-none placeholder-gray-600 font-sans"
-          placeholder="Enter your work email" type="email">
-        <button
-          class="bg-white text-black px-8 py-4 rounded-xl sm:rounded-full font-bold hover:bg-gray-200 transition-all shadow-md text-sm"
-          type="submit">
-          Get Access
-        </button>
-      </form>
-      <p class="mt-6 text-xs text-gray-600 font-mono">No credit card required. 1,000 free credits on sign-up.</p>
-    </div>
-  </section>
+    <section class="py-32 px-6 bg-black border-t border-white/5">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-4xl md:text-6xl font-mono font-bold tracking-tight mb-8 text-white">ready to automate?</h2>
+            <p class="text-lg text-gray-500 mb-12 font-sans">Join 50,000+ developers extracting billions of data points
+                every
+                month.</p>
+            <form
+                class="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto p-2 bg-white/[0.03] border border-white/10 rounded-2xl sm:rounded-full shadow-xl backdrop-blur-sm">
+                <input
+                    class="bg-transparent border-none focus:ring-0 text-white px-6 py-4 flex-1 rounded-full outline-none placeholder-gray-600 font-sans"
+                    placeholder="Enter your work email" type="email">
+                <button
+                    class="bg-white text-black px-8 py-4 rounded-xl sm:rounded-full font-bold hover:bg-gray-200 transition-all shadow-md text-sm"
+                    type="submit">
+                    Get Access
+                </button>
+            </form>
+            <p class="mt-6 text-xs text-gray-600 font-mono">No credit card required. 1,000 free credits on sign-up.</p>
+        </div>
+    </section>
 
-  <footer class="border-t border-white/10 py-8 text-center bg-black">
-    <p class="text-xs text-gray-600 font-mono">© 2024 ScrapeAgent. all systems operational.</p>
-  </footer>
+    <footer class="border-t border-white/10 py-8 text-center bg-black">
+        <p class="text-xs text-gray-600 font-mono">© 2024 ScrapeAgent. all systems operational.</p>
+    </footer>
 
 </body>
 
