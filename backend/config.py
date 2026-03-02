@@ -1,0 +1,41 @@
+"""Application configuration loaded from environment variables."""
+
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
+class Settings:
+    """Central configuration for the scraping agent."""
+
+    # Rate limiting
+    RATE_LIMIT_REQUESTS: int = int(os.getenv("RATE_LIMIT_REQUESTS", "10"))
+    RATE_LIMIT_PERIOD: int = int(os.getenv("RATE_LIMIT_PERIOD", "60"))  # seconds
+
+    # Concurrency
+    MAX_CONCURRENT: int = int(os.getenv("MAX_CONCURRENT", "5"))
+
+    # History
+    HISTORY_FILE: str = os.getenv("HISTORY_FILE", "history.json")
+
+    # Server
+    HOST: str = os.getenv("HOST", "0.0.0.0")
+    PORT: int = int(os.getenv("PORT", "8000"))
+
+    # Scraper
+    REQUEST_TIMEOUT: int = int(os.getenv("REQUEST_TIMEOUT", "30"))  # seconds
+    PLAYWRIGHT_TIMEOUT: int = int(os.getenv("PLAYWRIGHT_TIMEOUT", "30000"))  # ms
+    USER_AGENT: str = os.getenv(
+        "USER_AGENT",
+        "WebScrapingAgent/1.0 (+https://github.com/example/agent)"
+    )
+
+    # Twilio SMS
+    TWILIO_ACCOUNT_SID: str | None = os.getenv("TWILIO_ACCOUNT_SID")
+    TWILIO_AUTH_TOKEN: str | None = os.getenv("TWILIO_AUTH_TOKEN")
+    TWILIO_PHONE_NUMBER: str | None = os.getenv("TWILIO_PHONE_NUMBER")
+    TWILIO_WHATSAPP_NUMBER: str | None = os.getenv("TWILIO_WHATSAPP_NUMBER")
+
+
+settings = Settings()

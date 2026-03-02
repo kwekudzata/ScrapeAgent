@@ -1,0 +1,76 @@
+"""Pydantic models for request/response validation."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+from enum import Enum
+from typing import Any, Dict, List, Optional
+
+from pydantic import BaseModel, Field, HttpUrl
+
+
+class OutputFormat(str, Enum):
+    JSON = "json"
+    MARKDOWN = "markdown"
+    TEXT = "text"
+
+
+class ScrapeRequest(BaseModel):
+    """Incoming scrape request from the frontend."""
+
+    url: str = Field(..., description="Target URL to scrape")
+    query: str = Field(..., description="What information to extract")
+    output_format: OutputFormat = Field(
+        default=OutputFormat.JSON,
+        description="Desired output format",
+    )
+    custom_headers: Optional[Dict[str, str]] = Field(
+        default=None,
+        description="Optional custom HTTP headers",
+    )
+    render_js: bool = Field(
+        default=False,
+        description="Use headless browser to render JavaScript (for SPAs)",
+    )
+    target_phone_number: Optional[str] = Field(
+        default=None,
+        description="Optional phone number to send the formatted result to via SMS",
+    )
+    delivery_method: str = Field(
+        default="sms",
+        description="Delivery method for phone alerts (sms or whatsapp)",
+    )
+    interval_minutes: Optional[int] = Field(
+        default=None,
+        description="Interval in minutes for automated scraping (5, 15, 30)",
+    )
+
+
+class ScrapeResult(BaseModel):
+    """Structured result returned by the scraper."""
+
+    title: Optional[str] = None
+    meta_description: Optional[str] = None
+    matched_content: List[str] = Field(default_factory=list)
+    all_headings: List[str] = Field(default_factory=list)
+    all_links: List[Dict[str, str]] = Field(default_factory=list)
+    raw_text_snippet: Optional[str] = None
+    word_count: int = 0
+
+
+class ScrapeResponse(BaseModel):
+    """Response sent back to the frontend."""
+
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    url: str
+    query: str
+    output_format: OutputFormat
+    result: Optional[Any] = None
+    formatted_result: Optional[str] = None
+    timestamp: str = Field(
+        default_factory=lambda: datetime.utcnow().isoformat() + "Z"
+    )
+    status: str = "success"
+    error: Optional[str] = None
+    duration_ms: Optional[int] = None

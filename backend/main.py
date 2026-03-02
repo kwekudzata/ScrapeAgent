@@ -1,0 +1,243 @@
+"""FastAPI application — AI Web Scraping Agent backend."""
+
+from __future__ import annotations
+
+import asyncio
+import sys
+import logging
+import io
+
+# Force stdout/stderr to utf-8 to prevent Windows charmap errors on emojis (like 🎓)
+if sys.stdout.encoding.lower() != 'utf-8':
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', line_buffering=True)
+if sys.stderr.encoding.lower() != 'utf-8':
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', line_buffering=True)
+
+if sys.platform == "win32":
+    asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import PlainTextResponse
+
+from config import settings
+from models import OutputFormat, ScrapeRequest, ScrapeResponse
+from scraper import scrape
+from rate_limiter import rate_limiter, robots_checker
+from queue_manager import queue_manager
+from history import history_manager
+from sms import send_message
+import threading
+
+# Global variable for automation task
+automation_task: asyncio.Task | None = None
+
+# ── Logging ──────────────────────────────────────────────────────────────────
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s │ %(levelname)-7s │ %(name)s │ %(message)s",
+)
+logger = logging.getLogger(__name__)
+
+async def run_scrape_once(request: ScrapeRequest) -> ScrapeResponse:
+    """Run one scrape request end-to-end and return the API response payload."""
+    # Check robots.txt
+    allowed = await robots_checker.is_allowed(request.url, settings.USER_AGENT)
+    if not allowed:
+        response = ScrapeResponse(
+            url=str(request.url),
+            query=request.query,
+            output_format=request.output_format,
+            status="error",
+            error=f"Blocked by robots.txt: {request.url}",
+        )
+        history_manager.add(response)
+        return response
+
+    # Rate limit
+    await rate_limiter.acquire(str(request.url))
+
+    # Execute scrape through the queue
+    async def _do_scrape():
+        return await scrape(request)
+
+    result = await queue_manager.submit(_do_scrape)
+
+    # Build response
+    response = ScrapeResponse(
+        url=str(request.url),
+        query=request.query,
+        output_format=request.output_format,
+        **result,
+    )
+
+    # Save to history
+    history_manager.add(response)
+
+    # Send Alert if requested
+    if request.target_phone_number and response.status == "success" and response.formatted_result:
+        threading.Thread(
+            target=send_message,
+            args=(request.target_phone_number, response.formatted_result, request.delivery_method),
+            daemon=True
+        ).start()
+
+    return response
+
+
+async def delayed_scrape(request: ScrapeRequest) -> ScrapeResponse:
+    """Wait for the selected interval, then run a single scrape."""
+    interval = request.interval_minutes or 0
+    logger.info(f"Delaying scrape for {interval} minute(s)")
+    await asyncio.sleep(interval * 60)
+    return await run_scrape_once(request)
+
+# ── App ──────────────────────────────────────────────────────────────────────
+app = FastAPI(
+    title="AI Web Scraping Agent",
+    description="Visit any URL, extract targeted information, and return structured results.",
+    version="1.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# ── Endpoints ────────────────────────────────────────────────────────────────
+
+
+@app.get("/")
+async def root():
+    return {
+        "name": "AI Web Scraping Agent",
+        "version": "1.0.0",
+        "endpoints": {
+            "POST /api/scrape": "Submit a scrape request",
+            "GET /api/history": "List request history",
+            "GET /api/history/{id}": "Get a single history item",
+            "DELETE /api/history": "Clear history",
+            "GET /api/export/{format}": "Export history (json or csv)",
+            "GET /api/queue/status": "Queue status",
+            "GET /api/rate-limit/status": "Rate limiter status",
+        },
+    }
+
+
+@app.post("/api/scrape", response_model=ScrapeResponse)
+async def scrape_url(request: ScrapeRequest):
+    """Submit a URL for scraping with a specific query."""
+
+    logger.info(f"Scrape request: {request.url} | query: {request.query!r}")
+    global automation_task
+    if request.interval_minutes:
+        if automation_task and not automation_task.done():
+            automation_task.cancel()
+        automation_task = asyncio.create_task(delayed_scrape(request))
+        try:
+            response = await automation_task
+        except asyncio.CancelledError:
+            raise HTTPException(status_code=409, detail="Scheduled scrape was canceled")
+        finally:
+            automation_task = None
+    else:
+        response = await run_scrape_once(request)
+
+    logger.info(f"Scrape complete: {response.status} ({response.duration_ms}ms)")
+    return response
+
+
+@app.get("/api/history")
+async def list_history(
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+):
+    """List scrape history with pagination."""
+    items = history_manager.list_all(limit=limit, offset=offset)
+    return {
+        "items": items,
+        "total": history_manager.count(),
+        "limit": limit,
+        "offset": offset,
+    }
+
+
+@app.get("/api/history/{item_id}")
+async def get_history_item(item_id: str):
+    """Get a single history item by ID."""
+    item = history_manager.get_by_id(item_id)
+    if not item:
+        raise HTTPException(status_code=404, detail="History item not found")
+    return item
+
+
+@app.delete("/api/history/{item_id}")
+async def delete_history_item(item_id: str):
+    """Delete a single history item by ID."""
+    deleted = history_manager.delete_by_id(item_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="History item not found")
+    return {"message": f"Deleted history item {item_id}"}
+
+
+@app.delete("/api/history")
+async def clear_history():
+    """Clear all history."""
+    count = history_manager.clear()
+    return {"message": f"Cleared {count} history items"}
+
+
+@app.get("/api/export/{fmt}")
+async def export_history(fmt: str):
+    """Export history as JSON or CSV."""
+    if fmt == "json":
+        content = history_manager.export_json()
+        return PlainTextResponse(
+            content=content,
+            media_type="application/json",
+            headers={"Content-Disposition": "attachment; filename=history.json"},
+        )
+    elif fmt == "csv":
+        content = history_manager.export_csv()
+        return PlainTextResponse(
+            content=content,
+            media_type="text/csv",
+            headers={"Content-Disposition": "attachment; filename=history.csv"},
+        )
+    else:
+        raise HTTPException(status_code=400, detail="Format must be 'json' or 'csv'")
+
+
+@app.get("/api/queue/status")
+async def queue_status():
+    """Get current queue status."""
+    return queue_manager.get_status()
+
+
+@app.get("/api/rate-limit/status")
+async def rate_limit_status():
+    """Get rate limiter status per domain."""
+    return rate_limiter.get_status()
+
+
+@app.delete("/api/automation")
+async def stop_automation():
+    """Stop any running automated scraping."""
+    global automation_task
+    if automation_task and not automation_task.done():
+        automation_task.cancel()
+        automation_task = None
+        return {"message": "Automation stopped"}
+    automation_task = None
+    return {"message": "No automation running"}
+
+
+# ── Run ──────────────────────────────────────────────────────────────────────
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run("main:app", host=settings.HOST, port=settings.PORT, reload=True)

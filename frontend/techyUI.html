@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScrapeAgent Pro Developer Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#f48c25",
+            "background-dark": "#231a10",
+            "card-dark": "#342618",
+            "border-dark": "#493622",
+            "text-muted": "#cbad90",
+          },
+          fontFamily: {
+            display: ["Space Grotesk", "sans-serif"],
+            mono: ["JetBrains Mono", "monospace"],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-background-dark font-display text-white antialiased overflow-hidden h-screen flex">
+  <aside class="w-72 bg-background-dark border-r border-border-dark flex flex-col h-full shrink-0">
+    <div class="p-6 border-b border-border-dark">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-background-dark">
+          <span class="material-symbols-outlined text-xl">webhook</span>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-none tracking-tight">ScrapeAgent</h1>
+          <span class="text-xs text-text-muted font-medium">Pro v2.4.0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-4 space-y-1">
+      <button id="new-chat-btn" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary text-background-dark mb-4">
+        <span class="material-symbols-outlined">add_circle</span>
+        <span class="text-sm font-bold">New Scrape</span>
+      </button>
+      <button id="clear-history-btn" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-card-dark border border-border-dark hover:border-red-500/50 text-white mb-4">
+        <span class="material-symbols-outlined text-red-400">delete_sweep</span>
+        <span class="text-sm font-bold">Delete History</span>
+      </button>
+
+      <div class="text-xs font-semibold text-text-muted uppercase tracking-wider mb-2 mt-4 px-3">Queue Status</div>
+      <div class="flex items-center gap-3 px-3 py-2 rounded-lg bg-card-dark border border-border-dark">
+        <div id="queue-dot" class="w-2 h-2 rounded-full bg-green-500"></div>
+        <div class="flex flex-col overflow-hidden">
+          <span id="queue-label" class="text-sm font-medium truncate">Ready</span>
+          <span id="queue-sub" class="text-xs text-text-muted">0 processed</span>
+        </div>
+      </div>
+
+      <div class="text-xs font-semibold text-text-muted uppercase tracking-wider mb-2 mt-6 px-3">Recent History</div>
+      <div id="sidebar-history-list" class="space-y-1">
+        <div class="px-3 py-3 text-xs text-text-muted bg-card-dark border border-border-dark rounded-lg">No history yet</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="flex-1 flex flex-col h-full min-w-0 overflow-hidden bg-background-dark">
+    <header class="h-16 shrink-0 border-b border-border-dark flex items-center justify-between px-6 bg-background-dark z-10">
+      <div class="flex items-center gap-4 min-w-0">
+        <h2 class="text-lg font-bold">Dashboard</h2>
+        <div class="h-4 w-px bg-border-dark"></div>
+        <div id="countdown-badge" class="hidden items-center gap-2 text-xs text-text-muted bg-card-dark py-1 px-3 rounded-full border border-border-dark">
+          <span class="material-symbols-outlined text-sm">timer</span>
+          <span>Next Auto-Scrape: <span id="countdown-text" class="text-primary font-mono font-bold">--:--</span></span>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="export-json-btn" class="flex items-center justify-center h-9 px-4 bg-card-dark border border-border-dark hover:border-primary/50 text-white text-xs font-bold rounded-lg gap-2">
+          <span class="material-symbols-outlined text-sm">data_object</span>
+          Export JSON
+        </button>
+        <button id="export-csv-btn" class="flex items-center justify-center h-9 px-4 bg-card-dark border border-border-dark hover:border-primary/50 text-white text-xs font-bold rounded-lg gap-2">
+          <span class="material-symbols-outlined text-sm">table_view</span>
+          Export CSV
+        </button>
+      </div>
+    </header>
+
+    <div class="flex-1 overflow-y-auto p-6 space-y-6">
+      <div class="grid grid-cols-12 gap-6">
+        <div class="col-span-12 lg:col-span-7">
+          <div class="bg-card-dark border border-border-dark rounded-xl p-6 space-y-5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold flex items-center gap-2"><span class="material-symbols-outlined text-primary">tune</span>Configure Task</h3>
+              <span id="task-id" class="text-xs text-text-muted bg-[#231a10] px-2 py-1 rounded border border-border-dark">ID: --</span>
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-text-muted block">Target URL</label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <span id="ssl-icon" class="material-symbols-outlined text-green-500 text-lg">lock</span>
+                </div>
+                <input id="url-input" class="block w-full pl-10 pr-3 py-3 bg-[#231a10] border border-border-dark rounded-lg text-sm text-white placeholder-text-muted/50 focus:ring-1 focus:ring-primary focus:border-primary font-mono" placeholder="https://example.com/products" type="text" />
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-sm font-medium text-text-muted block">Extraction Query</label>
+              <textarea id="query-input" rows="3" class="block w-full px-3 py-3 bg-[#231a10] border border-border-dark rounded-lg text-sm text-white placeholder-text-muted/50 focus:ring-1 focus:ring-primary focus:border-primary font-mono resize-none" placeholder="e.g. find prices, product names, and stock status"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-[#231a10] p-3 rounded-lg border border-border-dark flex items-center justify-between">
+                <div class="flex items-center gap-2"><span class="material-symbols-outlined text-text-muted text-lg">javascript</span><span class="text-sm font-medium">Render JS</span></div>
+                <input id="render-js-toggle" type="checkbox" class="h-4 w-4 rounded border-border-dark text-primary bg-[#231a10]" />
+              </div>
+              <div class="bg-[#231a10] p-3 rounded-lg border border-border-dark flex items-center justify-between">
+                <div class="flex items-center gap-2"><span class="material-symbols-outlined text-text-muted text-lg">code</span><span class="text-sm font-medium">Headers JSON</span></div>
+                <input id="headers-toggle" type="checkbox" class="h-4 w-4 rounded border-border-dark text-primary bg-[#231a10]" />
+              </div>
+            </div>
+
+            <div id="headers-container" class="hidden space-y-2">
+              <label class="text-xs uppercase font-bold text-text-muted tracking-wide">Custom Headers (JSON)</label>
+              <textarea id="headers-input" rows="3" class="block w-full px-3 py-3 bg-[#231a10] border border-border-dark rounded-lg text-sm text-white placeholder-text-muted/50 focus:ring-1 focus:ring-primary focus:border-primary font-mono resize-none" placeholder='{"Authorization": "Bearer token"}'></textarea>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <label class="text-xs uppercase font-bold text-text-muted tracking-wide">Auto Interval</label>
+                <select id="interval-select" class="block w-full bg-[#231a10] border border-border-dark text-white text-sm rounded-lg focus:ring-primary focus:border-primary p-2.5">
+                  <option value="">Off (Manual)</option>
+                  <option value="5">Every 5 minutes</option>
+                  <option value="15">Every 15 minutes</option>
+                  <option value="30">Every 30 minutes</option>
+                </select>
+              </div>
+              <div class="space-y-2">
+                <label class="text-xs uppercase font-bold text-text-muted tracking-wide">Output Format</label>
+                <div class="flex bg-[#231a10] rounded-lg border border-border-dark p-1">
+                  <button type="button" data-format="json" class="format-btn flex-1 text-xs font-bold py-1.5 rounded bg-border-dark text-white">JSON</button>
+                  <button type="button" data-format="markdown" class="format-btn flex-1 text-xs font-bold py-1.5 rounded text-text-muted hover:text-white">MD</button>
+                  <button type="button" data-format="text" class="format-btn flex-1 text-xs font-bold py-1.5 rounded text-text-muted hover:text-white">TXT</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-border-dark mt-2">
+              <label class="text-xs uppercase font-bold text-text-muted tracking-wide mb-3 block">Alert Delivery</label>
+              <div class="flex gap-2">
+                <button id="delivery-toggle" data-method="sms" type="button" class="flex items-center h-10 px-3 bg-[#231a10] border border-border-dark rounded-l-lg border-r-0">
+                  <span id="delivery-icon" class="material-symbols-outlined text-text-muted">sms</span>
+                  <span id="delivery-label" class="ml-1 text-xs font-bold text-text-muted uppercase">sms</span>
+                </button>
+                <input id="phone-input" class="block w-full h-10 bg-[#231a10] border border-border-dark rounded-r-lg text-sm text-white placeholder-text-muted/50 focus:ring-1 focus:ring-primary focus:border-primary px-3 font-mono" placeholder="+1 (555) 000-0000" type="text" />
+              </div>
+              <p class="text-[11px] text-text-muted mt-2">Click the icon to switch between SMS and WhatsApp.</p>
+            </div>
+
+            <button id="submit-btn" class="w-full bg-primary hover:bg-orange-500 text-background-dark font-bold text-base py-3 rounded-lg shadow-[0_0_15px_rgba(244,140,37,0.3)] flex items-center justify-center gap-2 mt-2">
+              <span id="submit-spinner" class="material-symbols-outlined animate-spin hidden">progress_activity</span>
+              <span id="submit-icon" class="material-symbols-outlined">rocket_launch</span>
+              <span id="submit-text">Start Extraction Agent</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="col-span-12 lg:col-span-5 min-h-[500px] flex flex-col">
+          <div class="bg-card-dark border border-border-dark rounded-xl flex flex-col h-full overflow-hidden">
+            <div class="px-6 py-4 border-b border-border-dark flex items-center justify-between bg-[#2a1f14]">
+              <div class="flex items-center gap-3">
+                <div id="result-dot" class="h-2 w-2 rounded-full bg-text-muted"></div>
+                <span id="result-status" class="font-bold text-white text-sm">No runs yet</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="result-duration" class="font-mono text-xs text-text-muted">0ms</span>
+                <button id="copy-btn" class="bg-card-dark text-white p-1 rounded hover:bg-border-dark" title="Copy">
+                  <span class="material-symbols-outlined text-sm">content_copy</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-px bg-border-dark">
+              <div class="bg-card-dark p-4 text-center"><span class="text-xs text-text-muted uppercase block mb-1">Matches</span><span id="stat-matches" class="text-2xl font-bold font-mono">0</span></div>
+              <div class="bg-card-dark p-4 text-center"><span class="text-xs text-text-muted uppercase block mb-1">Links</span><span id="stat-links" class="text-2xl font-bold font-mono">0</span></div>
+              <div class="bg-card-dark p-4 text-center"><span class="text-xs text-text-muted uppercase block mb-1">Headings</span><span id="stat-headings" class="text-2xl font-bold font-mono">0</span></div>
+              <div class="bg-card-dark p-4 text-center"><span class="text-xs text-text-muted uppercase block mb-1">Word Count</span><span id="stat-words" class="text-2xl font-bold font-mono">0</span></div>
+            </div>
+
+            <div class="flex-1 bg-[#1a120b] p-4 overflow-auto font-mono text-xs">
+              <pre id="result-body" class="text-green-400 whitespace-pre-wrap">Run a scrape to see output.</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-card-dark border border-border-dark rounded-xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-border-dark"><h3 class="font-bold text-white text-base">Detailed Logs</h3></div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm text-text-muted">
+            <thead class="bg-[#2a1f14] text-xs uppercase font-bold text-white">
+              <tr>
+                <th class="px-6 py-3">Timestamp</th>
+                <th class="px-6 py-3">Target</th>
+                <th class="px-6 py-3">Status</th>
+                <th class="px-6 py-3 text-right">Duration</th>
+                <th class="px-6 py-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="logs-table-body" class="divide-y divide-border-dark">
+              <tr><td colspan="5" class="px-6 py-4 text-text-muted">No logs yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2"></div>
+
+  <script>
+    const API_BASE = "http://localhost:8000";
+    let currentFormat = "json";
+    let lastResult = null;
+    let countdownInterval = null;
+
+    function showToast(message, type = "info") {
+      const colors = {
+        success: "border-green-500/30 bg-green-500/10 text-green-400",
+        error: "border-red-500/30 bg-red-500/10 text-red-400",
+        warn: "border-yellow-500/30 bg-yellow-500/10 text-yellow-400",
+        info: "border-primary/30 bg-primary/10 text-primary",
+      };
+      const toast = document.createElement("div");
+      toast.className = `max-w-sm p-3 rounded-lg border text-xs font-mono ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      document.getElementById("toast-container").appendChild(toast);
+      setTimeout(() => toast.remove(), 3500);
+    }
+
+    function escapeHtml(value) {
+      const div = document.createElement("div");
+      div.textContent = value || "";
+      return div.innerHTML;
+    }
+
+    function formatTime(value) {
+      if (!value) return "";
+      const d = new Date(value);
+      return d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function setLoading(isLoading) {
+      const btn = document.getElementById("submit-btn");
+      document.getElementById("submit-spinner").classList.toggle("hidden", !isLoading);
+      document.getElementById("submit-icon").classList.toggle("hidden", isLoading);
+      document.getElementById("submit-text").textContent = isLoading ? "Running..." : "Start Extraction Agent";
+      btn.disabled = isLoading;
+    }
+
+    function setFormat(format) {
+      currentFormat = format;
+      document.querySelectorAll(".format-btn").forEach((btn) => {
+        const active = btn.dataset.format === format;
+        btn.classList.toggle("bg-border-dark", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("text-text-muted", !active);
+      });
+    }
+
+    function updateDeliveryUI() {
+      const toggle = document.getElementById("delivery-toggle");
+      const method = toggle.dataset.method;
+      const icon = document.getElementById("delivery-icon");
+      const label = document.getElementById("delivery-label");
+      if (method === "whatsapp") {
+        icon.textContent = "chat";
+        icon.className = "material-symbols-outlined text-green-400";
+        label.textContent = "whatsapp";
+        label.className = "ml-1 text-xs font-bold text-green-400 uppercase";
+      } else {
+        icon.textContent = "sms";
+        icon.className = "material-symbols-outlined text-text-muted";
+        label.textContent = "sms";
+        label.className = "ml-1 text-xs font-bold text-text-muted uppercase";
+      }
+    }
+    function updateResultStats(result) {
+      document.getElementById("stat-matches").textContent = String(result?.matched_content?.length || 0);
+      document.getElementById("stat-links").textContent = String(result?.all_links?.length || 0);
+      document.getElementById("stat-headings").textContent = String(result?.all_headings?.length || 0);
+      document.getElementById("stat-words").textContent = String(result?.word_count || 0);
+    }
+
+    function displayResult(data) {
+      lastResult = data;
+      document.getElementById("task-id").textContent = `ID: ${data.id || "--"}`;
+      document.getElementById("result-duration").textContent = `${data.duration_ms || 0}ms`;
+      const status = (data.status || "").toLowerCase();
+      const statusLabel = document.getElementById("result-status");
+      const statusDot = document.getElementById("result-dot");
+      const body = document.getElementById("result-body");
+      if (status === "success") {
+        statusLabel.textContent = "Last Run Success";
+        statusDot.className = "h-2 w-2 rounded-full bg-green-500 shadow-[0_0_8px_#22c55e]";
+        updateResultStats(data.result || {});
+        const raw = data.formatted_result || JSON.stringify(data.result || {}, null, 2);
+        body.innerHTML = escapeHtml(raw);
+      } else {
+        statusLabel.textContent = "Last Run Error";
+        statusDot.className = "h-2 w-2 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]";
+        updateResultStats({});
+        body.innerHTML = escapeHtml(data.error || "Request failed");
+      }
+    }
+
+    function renderSidebarHistory(items) {
+      const container = document.getElementById("sidebar-history-list");
+      if (!items.length) {
+        container.innerHTML = '<div class="px-3 py-3 text-xs text-text-muted bg-card-dark border border-border-dark rounded-lg">No history yet</div>';
+        return;
+      }
+      container.innerHTML = items.slice(0, 20).map((item) => {
+        const ok = (item.status || "").toLowerCase() === "success";
+        let host = item.url || "";
+        try { host = new URL(item.url).hostname; } catch {}
+        return `<div class="history-item group w-full flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-card-dark transition-colors"><button data-id="${item.id}" class="history-view flex-1 text-left flex items-center gap-3 px-1 py-1 text-text-muted hover:text-white transition-colors"><div class="w-2 h-2 rounded-full ${ok ? "bg-green-500" : "bg-red-500"}"></div><div class="flex flex-col overflow-hidden"><span class="text-sm font-medium truncate">${escapeHtml(host)}</span><span class="text-xs opacity-60 truncate">${escapeHtml(formatTime(item.timestamp))}</span></div></button><button data-id="${item.id}" class="history-delete p-1 rounded text-text-muted hover:text-red-400 hover:bg-border-dark opacity-0 group-hover:opacity-100 transition-all" title="Delete chat"><span class="material-symbols-outlined text-base">delete</span></button></div>`;
+      }).join("");
+      container.querySelectorAll(".history-view").forEach((btn) => btn.addEventListener("click", () => viewHistoryItem(btn.dataset.id)));
+      container.querySelectorAll(".history-delete").forEach((btn) => btn.addEventListener("click", () => deleteHistoryItem(btn.dataset.id)));
+    }
+
+    function renderLogs(items) {
+      const tbody = document.getElementById("logs-table-body");
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-text-muted">No logs yet</td></tr>';
+        return;
+      }
+      tbody.innerHTML = items.slice(0, 50).map((item) => {
+        const ok = (item.status || "").toLowerCase() === "success";
+        const badge = ok
+          ? '<span class="bg-green-500/10 text-green-500 px-2 py-1 rounded text-xs font-bold border border-green-500/20">SUCCESS</span>'
+          : '<span class="bg-red-500/10 text-red-500 px-2 py-1 rounded text-xs font-bold border border-red-500/20">ERROR</span>';
+        return `<tr class="hover:bg-border-dark/20 transition-colors"><td class="px-6 py-4 font-mono text-xs">${escapeHtml(formatTime(item.timestamp))}</td><td class="px-6 py-4 text-white font-medium">${escapeHtml(item.url || "")}</td><td class="px-6 py-4">${badge}</td><td class="px-6 py-4 text-right font-mono">${item.duration_ms || 0}ms</td><td class="px-6 py-4 text-right space-x-2"><button data-id="${item.id}" class="view-log text-primary hover:text-white transition-colors text-xs font-bold underline">View</button><button data-id="${item.id}" class="delete-log text-red-400 hover:text-red-300 transition-colors text-xs font-bold underline">Delete</button></td></tr>`;
+      }).join("");
+      tbody.querySelectorAll(".view-log").forEach((btn) => btn.addEventListener("click", () => viewHistoryItem(btn.dataset.id)));
+      tbody.querySelectorAll(".delete-log").forEach((btn) => btn.addEventListener("click", () => deleteHistoryItem(btn.dataset.id)));
+    }
+
+    async function loadHistory() {
+      try {
+        const res = await fetch(`${API_BASE}/api/history?limit=50`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        const items = data.items || [];
+        renderSidebarHistory(items);
+        renderLogs(items);
+      } catch {
+        showToast("Could not load history", "warn");
+      }
+    }
+
+    async function clearHistory() {
+      if (!confirm("Delete all history?")) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/history`, { method: "DELETE" });
+        if (!res.ok) throw new Error();
+        startNewScrape();
+        await loadHistory();
+        showToast("History deleted", "success");
+      } catch {
+        showToast("Failed to delete history", "error");
+      }
+    }
+
+    async function deleteHistoryItem(id) {
+      try {
+        const res = await fetch(`${API_BASE}/api/history/${id}`, { method: "DELETE" });
+        if (!res.ok) throw new Error();
+        if (lastResult && lastResult.id === id) startNewScrape();
+        await loadHistory();
+        showToast("Chat deleted", "success");
+      } catch {
+        showToast("Failed to delete chat", "error");
+      }
+    }
+
+    async function viewHistoryItem(id) {
+      try {
+        const res = await fetch(`${API_BASE}/api/history/${id}`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        document.getElementById("url-input").value = data.url || "";
+        document.getElementById("query-input").value = data.query || "";
+        setFormat(data.output_format || "json");
+        displayResult(data);
+      } catch {
+        showToast("Could not open history item", "error");
+      }
+    }
+
+    async function updateQueueStatus() {
+      try {
+        const res = await fetch(`${API_BASE}/api/queue/status`);
+        if (!res.ok) throw new Error();
+        const q = await res.json();
+        const active = q.active_requests || 0;
+        const total = q.total_processed || 0;
+        document.getElementById("queue-dot").className = `w-2 h-2 rounded-full ${active > 0 ? "bg-primary animate-pulse" : "bg-green-500"}`;
+        document.getElementById("queue-label").textContent = active > 0 ? `Processing ${active}` : "Ready";
+        document.getElementById("queue-sub").textContent = `${total} processed`;
+      } catch {
+        document.getElementById("queue-label").textContent = "Queue unavailable";
+        document.getElementById("queue-sub").textContent = "Backend offline";
+      }
+    }
+
+    async function exportHistory(format) {
+      try {
+        const res = await fetch(`${API_BASE}/api/export/${format}`);
+        if (!res.ok) throw new Error();
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `history.${format}`;
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch {
+        showToast("Export failed", "error");
+      }
+    }
+
+    async function stopAutomation() {
+      if (countdownInterval) clearInterval(countdownInterval);
+      countdownInterval = null;
+      document.getElementById("countdown-badge").classList.add("hidden");
+      document.getElementById("countdown-badge").classList.remove("flex");
+      try { await fetch(`${API_BASE}/api/automation`, { method: "DELETE" }); } catch {}
+    }
+
+    function startCountdown(minutes) {
+      let remaining = minutes * 60;
+      const badge = document.getElementById("countdown-badge");
+      const text = document.getElementById("countdown-text");
+      badge.classList.remove("hidden");
+      badge.classList.add("flex");
+      if (countdownInterval) clearInterval(countdownInterval);
+      countdownInterval = setInterval(() => {
+        const min = Math.floor(remaining / 60);
+        const sec = remaining % 60;
+        text.textContent = `${min}:${String(sec).padStart(2, "0")}`;
+        remaining -= 1;
+        if (remaining < 0) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+          badge.classList.add("hidden");
+          badge.classList.remove("flex");
+        }
+      }, 1000);
+    }
+
+    async function submitScrape() {
+      const urlInput = document.getElementById("url-input");
+      const queryInput = document.getElementById("query-input");
+      const rawUrl = urlInput.value.trim();
+      const query = queryInput.value.trim();
+      if (!rawUrl) return showToast("Enter a target URL", "warn");
+      if (!query) return showToast("Enter what to extract", "warn");
+
+      let finalUrl = rawUrl;
+      if (!finalUrl.startsWith("http://") && !finalUrl.startsWith("https://")) {
+        finalUrl = `https://${finalUrl}`;
+        urlInput.value = finalUrl;
+      }
+
+      let customHeaders = null;
+      if (document.getElementById("headers-toggle").checked) {
+        const rawHeaders = document.getElementById("headers-input").value.trim();
+        if (rawHeaders) {
+          try { customHeaders = JSON.parse(rawHeaders); }
+          catch { return showToast("Headers must be valid JSON", "error"); }
+        }
+      }
+
+      const payload = {
+        url: finalUrl,
+        query,
+        output_format: currentFormat,
+        custom_headers: customHeaders,
+        render_js: document.getElementById("render-js-toggle").checked,
+      };
+
+      const phone = document.getElementById("phone-input").value.trim();
+      const method = document.getElementById("delivery-toggle").dataset.method || "sms";
+      if (phone) {
+        payload.target_phone_number = phone;
+        payload.delivery_method = method;
+      }
+
+      const intervalValue = document.getElementById("interval-select").value;
+      if (intervalValue) {
+        payload.interval_minutes = parseInt(intervalValue, 10);
+        startCountdown(payload.interval_minutes);
+      } else {
+        stopAutomation();
+      }
+
+      setLoading(true);
+      try {
+        const res = await fetch(`${API_BASE}/api/scrape`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        displayResult(data);
+        await loadHistory();
+        await updateQueueStatus();
+        showToast("Scrape completed", "success");
+      } catch (err) {
+        showToast(err.message || "Request failed", "error");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function startNewScrape() {
+      lastResult = null;
+      document.getElementById("task-id").textContent = "ID: --";
+      document.getElementById("url-input").value = "";
+      document.getElementById("query-input").value = "";
+      document.getElementById("headers-input").value = "";
+      document.getElementById("phone-input").value = "";
+      document.getElementById("result-status").textContent = "No runs yet";
+      document.getElementById("result-dot").className = "h-2 w-2 rounded-full bg-text-muted";
+      document.getElementById("result-duration").textContent = "0ms";
+      document.getElementById("result-body").textContent = "Run a scrape to see output.";
+      updateResultStats({});
+    }
+
+    async function copyResult() {
+      if (!lastResult) return;
+      const text = lastResult.formatted_result || JSON.stringify(lastResult.result || {}, null, 2);
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Copied result", "success");
+      } catch {
+        showToast("Copy failed", "error");
+      }
+    }
+
+    function updateSslIcon() {
+      const value = document.getElementById("url-input").value.trim();
+      const icon = document.getElementById("ssl-icon");
+      if (value.startsWith("http://")) {
+        icon.textContent = "lock_open";
+        icon.className = "material-symbols-outlined text-yellow-500 text-lg";
+      } else {
+        icon.textContent = "lock";
+        icon.className = "material-symbols-outlined text-green-500 text-lg";
+      }
+    }
+
+    document.querySelectorAll(".format-btn").forEach((btn) => btn.addEventListener("click", () => setFormat(btn.dataset.format)));
+    document.getElementById("headers-toggle").addEventListener("change", (e) => {
+      document.getElementById("headers-container").classList.toggle("hidden", !e.target.checked);
+    });
+    document.getElementById("delivery-toggle").addEventListener("click", () => {
+      const toggle = document.getElementById("delivery-toggle");
+      toggle.dataset.method = toggle.dataset.method === "sms" ? "whatsapp" : "sms";
+      updateDeliveryUI();
+    });
+    document.getElementById("new-chat-btn").addEventListener("click", startNewScrape);
+    document.getElementById("clear-history-btn").addEventListener("click", clearHistory);
+    document.getElementById("submit-btn").addEventListener("click", submitScrape);
+    document.getElementById("copy-btn").addEventListener("click", copyResult);
+    document.getElementById("export-json-btn").addEventListener("click", () => exportHistory("json"));
+    document.getElementById("export-csv-btn").addEventListener("click", () => exportHistory("csv"));
+    document.getElementById("interval-select").addEventListener("change", (e) => { if (!e.target.value) stopAutomation(); });
+    document.getElementById("url-input").addEventListener("input", updateSslIcon);
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        submitScrape();
+      }
+    });
+
+    setFormat("json");
+    updateDeliveryUI();
+    updateSslIcon();
+    loadHistory();
+    updateQueueStatus();
+    setInterval(updateQueueStatus, 5000);
+  </script>
+</body>
+</html>
+
