@@ -1,5 +1,743 @@
 [
   {
+    "id": "1e38923f-c50b-41b7-81d8-86c7540a195a",
+    "url": "https://kwekudzata.vercel.app/",
+    "query": "Volunteer",
+    "output_format": "text",
+    "result": {
+      "title": "Dzata Kweku Emmanuel - Creative Technologist",
+      "meta_description": null,
+      "matched_content": [
+        "VolunteeringGhana Robotics CompetitionVolunteer PhotographerUniversity of Ghana | Aug 2024Documented event for FireflyIO.Ghana Code ClubVolunteer PhotographerATC Accra | Aug 2025Girls in ICT Day coverage.Coolest Project GhanaVolunteer Photographer1st & 2nd EditionsSTEM showcase event coverage.Education FairVolunteerEducation USA | Sep 2025Registration and attendee management.Ghana Robotics CompetitionVolunteer Photo EditorOct 2025Edited photos for publicity.Tour Du Ghana 2025Race OfficialNov 2025Officiated cycling competition.13th African GamesTechnical Official AssistantAccra | Mar 2024Officiated athletics competition.CAA Region II Senior GamesTechnical Official AssistantJun 2024 & Aug 2025Officiated athletics competitions.Osagyefo CriteruimRace OfficialSep 2025Officiated cycling competition.",
+        "AboutWorkProjectsData\r\n      SciencePhotographyVolunteerContact",
+        "DZATA.AboutWorkProjectsPhotographyVolunteerContact"
+      ],
+      "all_headings": [
+        "Hi, I'mEmmanuel.",
+        "Expertise",
+        "STEM & Tech",
+        "Entrepreneurship",
+        "Creative Media",
+        "Soft Skills",
+        "Experience",
+        "STEM Tutor & Content Creator",
+        "Corporate Photographer",
+        "Corporate Photographer",
+        "Photography Intern",
+        "Selected Work",
+        "Engineers Week\r\n                Celebration Project",
+        "Progress Tracker",
+        "STEM\r\n                Visual Storytelling",
+        "Digital Branding Initiative",
+        "Sales\r\n                Report Dashboard",
+        "Customer Behavior Analysis",
+        "RFM\r\n                Customer Segmentation",
+        "CAA\r\n                Region II Championships",
+        "Volunteering",
+        "Ghana Robotics Competition",
+        "Ghana Code Club",
+        "Coolest Project Ghana",
+        "Education Fair",
+        "Ghana Robotics Competition",
+        "Tour Du Ghana 2025",
+        "13th African Games",
+        "CAA Region II Senior Games",
+        "Osagyefo Criteruim",
+        "Let's Create Something."
+      ],
+      "all_links": [
+        {
+          "text": "DZATA.",
+          "url": "https://kwekudzata.vercel.app/#"
+        },
+        {
+          "text": "About",
+          "url": "https://kwekudzata.vercel.app/#about"
+        },
+        {
+          "text": "Work",
+          "url": "https://kwekudzata.vercel.app/#work"
+        },
+        {
+          "text": "Projects",
+          "url": "https://kwekudzata.vercel.app/#projects"
+        },
+        {
+          "text": "Photography",
+          "url": "https://kwekudzata.vercel.app/photography.html"
+        },
+        {
+          "text": "Volunteer",
+          "url": "https://kwekudzata.vercel.app/#volunteer"
+        },
+        {
+          "text": "Contact",
+          "url": "https://kwekudzata.vercel.app/#contact"
+        },
+        {
+          "text": "About",
+          "url": "https://kwekudzata.vercel.app/#about"
+        },
+        {
+          "text": "Work",
+          "url": "https://kwekudzata.vercel.app/#work"
+        },
+        {
+          "text": "Projects",
+          "url": "https://kwekudzata.vercel.app/#projects"
+        },
+        {
+          "text": "Data\r\n      Science",
+          "url": "https://kwekudzata.vercel.app/datascience.html"
+        },
+        {
+          "text": "Photography",
+          "url": "https://kwekudzata.vercel.app/photography.html"
+        },
+        {
+          "text": "Volunteer",
+          "url": "https://kwekudzata.vercel.app/#volunteer"
+        },
+        {
+          "text": "Contact",
+          "url": "https://kwekudzata.vercel.app/#contact"
+        },
+        {
+          "text": "View Work",
+          "url": "https://kwekudzata.vercel.app/#projects"
+        },
+        {
+          "text": "Contact Me",
+          "url": "mailto:dzataemmanuel2@gmail.com"
+        },
+        {
+          "text": "Data Science",
+          "url": "https://kwekudzata.vercel.app/datascience.html"
+        },
+        {
+          "text": "Photography",
+          "url": "https://kwekudzata.vercel.app/photography.html"
+        },
+        {
+          "text": "Creative MediaPhotography, Web Design, Digital Content.",
+          "url": "https://kwekudzata.vercel.app/photography.html"
+        },
+        {
+          "text": "Engineers Week\r\n                Celebration ProjectA high-end interactive 3D web experience that visually explores the evolution of engineering — from the\r\n              first mechanical wheel to modern artificial intelligence systems.",
+          "url": "https://engineeringtimeline.vercel.app/"
+        },
+        {
+          "text": "Progress TrackerA full-stack web application for tracking daily personal goals and visualizing progress over time.",
+          "url": "https://progress-tracker-968f.onrender.com"
+        },
+        {
+          "text": "STEM\r\n                Visual StorytellingDocumentary initiative capturing stories of young innovators.",
+          "url": "https://kwekudzata.pixieset.com/girlsinictday"
+        },
+        {
+          "text": "Digital Branding InitiativeClean, responsive portfolio website for personal branding.",
+          "url": "https://nathanielnashbobbie.vercel.app"
+        },
+        {
+          "text": "Sales\r\n                Report DashboardPower BI dashboard for visually compelling business insights.",
+          "url": "https://github.com/kwekudzata/Sales-Report-Dashboard"
+        },
+        {
+          "text": "Customer Behavior AnalysisData cleaning, EDA & segmentation using Python (Pandas, Matplotlib).",
+          "url": "https://github.com/kwekudzata/Customer-Behavior-Analysis"
+        },
+        {
+          "text": "RFM\r\n                Customer SegmentationPython-based analysis performing RFM segmentation for targeted marketing.",
+          "url": "https://github.com/kwekudzata/RFM-Analysis"
+        },
+        {
+          "text": "CAA\r\n                Region II ChampionshipsSports photography documenting the Ghana Athletics Association at the CAA Region II Championship.",
+          "url": "https://kwekudzata.pixieset.com/gaaatcaaregioniiseniorchampionship"
+        },
+        {
+          "text": "View Data Science Archive",
+          "url": "https://kwekudzata.vercel.app/datascience.html"
+        },
+        {
+          "text": "Get in Touch",
+          "url": "mailto:dzataemmanuel2@gmail.com"
+        },
+        {
+          "text": "GitHub",
+          "url": "https://github.com/kwekudzata"
+        },
+        {
+          "text": "Instagram",
+          "url": "https://www.instagram.com/kwekudzata/"
+        },
+        {
+          "text": "X\r\n            (Twitter)",
+          "url": "https://x.com/kwekudzata"
+        }
+      ],
+      "raw_text_snippet": "Dzata Kweku Emmanuel - Creative Technologist\nDZATA.\nAbout\nWork\nProjects\nPhotography\nVolunteer\nContact\nAbout\nWork\nProjects\nData\r\n      Science\nPhotography\nVolunteer\nContact\nHi, I'm\nEmmanuel\n.\nA Creative Technologist empowering communities through Data, Design, and Storytelling.\nBridging creativity, innovation, and community impact. Skilled in STEM education, digital\r\n            branding, and visual storytelling.\nView Work\nContact Me\nData Science\nPhotography\nExpertise\nSTEM & Tech\nData Analytics, Data Visualization, STEM Tutor, IT Support.\nEntrepreneurship\nIdeation, Brand Building, Project Management.\nCreative Media\nPhotography, Web Design, Digital Content.\nSoft Skills\nLeadership, Mentoring, Communication.\nExperience\nSTEM Tutor & Content Creator\nSEEDAfrique | Jan 2024 – Present\nDesigning robotics lessons and producing visual content for brand engagement.\nCorporate Photographer\nSEEDAfrique | 2024 – Present\nDocumenting STEM stories and managing commercial photography projects.\nCorporate Photographer\nFireflyIO | 2024 – 2025\nDocumented STEM stories and managed commercial photography projects.\nPhotography Intern\nKawa Memories | Dec 2023 – Aug 2024\nAssisted in lighting setup and post-production workflows.\nSelected Work\nEngineers Week\r\n                Celebration Project\nA high-end interactive 3D web experience that visually explores the evolution of engineering — from the\r\n              first mechanical wheel to modern artificial intelligence systems.\nProgress Tracker\nA full-stack web application for tracking daily personal goals and visualizing progress over time.\nSTEM\r\n                Visual Storytelling\nDocumentary initiative capturing stories of young innovators.\nDigital Branding Initiative\nClean, responsive portfolio website for personal branding.\nSales\r\n                Report Dashboard\nPower BI dashboard for visually compelling business insights.\nCustomer Behavior Analysis\nData cleaning, EDA & segmentation using Python (Pandas, Matplotlib).\nRFM\r\n                Custom",
+      "word_count": 418
+    },
+    "formatted_result": "=== Scrape Results ===\nURL: https://kwekudzata.vercel.app/\nQuery: Volunteer\nTitle: Dzata Kweku Emmanuel - Creative Technologist\nDescription: N/A\nWord Count: 418\n\n--- Matched Content ---\n  1. VolunteeringGhana Robotics CompetitionVolunteer PhotographerUniversity of Ghana | Aug 2024Documented event for FireflyIO.Ghana Code ClubVolunteer PhotographerATC Accra | Aug 2025Girls in ICT Day coverage.Coolest Project GhanaVolunteer Photographer1st & 2nd EditionsSTEM showcase event coverage.Education FairVolunteerEducation USA | Sep 2025Registration and attendee management.Ghana Robotics CompetitionVolunteer Photo EditorOct 2025Edited photos for publicity.Tour Du Ghana 2025Race OfficialNov 2025Officiated cycling competition.13th African GamesTechnical Official AssistantAccra | Mar 2024Officiated athletics competition.CAA Region II Senior GamesTechnical Official AssistantJun 2024 & Aug 2025Officiated athletics competitions.Osagyefo CriteruimRace OfficialSep 2025Officiated cycling competition.\n  2. AboutWorkProjectsData\r\n      SciencePhotographyVolunteerContact\n  3. DZATA.AboutWorkProjectsPhotographyVolunteerContact\n\n--- Headings ---\n  - Hi, I'mEmmanuel.\n  - Expertise\n  - STEM & Tech\n  - Entrepreneurship\n  - Creative Media\n  - Soft Skills\n  - Experience\n  - STEM Tutor & Content Creator\n  - Corporate Photographer\n  - Corporate Photographer\n  - Photography Intern\n  - Selected Work\n  - Engineers Week\r\n                Celebration Project\n  - Progress Tracker\n  - STEM\r\n                Visual Storytelling\n  - Digital Branding Initiative\n  - Sales\r\n                Report Dashboard\n  - Customer Behavior Analysis\n  - RFM\r\n                Customer Segmentation\n  - CAA\r\n                Region II Championships\n  - Volunteering\n  - Ghana Robotics Competition\n  - Ghana Code Club\n  - Coolest Project Ghana\n  - Education Fair\n  - Ghana Robotics Competition\n  - Tour Du Ghana 2025\n  - 13th African Games\n  - CAA Region II Senior Games\n  - Osagyefo Criteruim\n  - Let's Create Something.",
+    "timestamp": "2026-03-02T23:07:20.280708Z",
+    "status": "success",
+    "error": null,
+    "duration_ms": 725
+  },
+  {
+    "id": "b78bd2e1-23bb-49e0-9857-4e7158b3d4e3",
+    "url": "https://kwekudzata.vercel.app/",
+    "query": "Fast",
+    "output_format": "text",
+    "result": {
+      "title": "Dzata Kweku Emmanuel - Creative Technologist",
+      "meta_description": null,
+      "matched_content": [],
+      "all_headings": [
+        "Hi, I'mEmmanuel.",
+        "Expertise",
+        "STEM & Tech",
+        "Entrepreneurship",
+        "Creative Media",
+        "Soft Skills",
+        "Experience",
+        "STEM Tutor & Content Creator",
+        "Corporate Photographer",
+        "Corporate Photographer",
+        "Photography Intern",
+        "Selected Work",
+        "Engineers Week\r\n                Celebration Project",
+        "Progress Tracker",
+        "STEM\r\n                Visual Storytelling",
+        "Digital Branding Initiative",
+        "Sales\r\n                Report Dashboard",
+        "Customer Behavior Analysis",
+        "RFM\r\n                Customer Segmentation",
+        "CAA\r\n                Region II Championships",
+        "Volunteering",
+        "Ghana Robotics Competition",
+        "Ghana Code Club",
+        "Coolest Project Ghana",
+        "Education Fair",
+        "Ghana Robotics Competition",
+        "Tour Du Ghana 2025",
+        "13th African Games",
+        "CAA Region II Senior Games",
+        "Osagyefo Criteruim",
+        "Let's Create Something."
+      ],
+      "all_links": [
+        {
+          "text": "DZATA.",
+          "url": "https://kwekudzata.vercel.app/#"
+        },
+        {
+          "text": "About",
+          "url": "https://kwekudzata.vercel.app/#about"
+        },
+        {
+          "text": "Work",
+          "url": "https://kwekudzata.vercel.app/#work"
+        },
+        {
+          "text": "Projects",
+          "url": "https://kwekudzata.vercel.app/#projects"
+        },
+        {
+          "text": "Photography",
+          "url": "https://kwekudzata.vercel.app/photography.html"
+        },
+        {
+          "text": "Volunteer",
+          "url": "https://kwekudzata.vercel.app/#volunteer"
+        },
+        {
+          "text": "Contact",
+          "url": "https://kwekudzata.vercel.app/#contact"
+        },
+        {
+          "text": "About",
+          "url": "https://kwekudzata.vercel.app/#about"
+        },
+        {
+          "text": "Work",
+          "url": "https://kwekudzata.vercel.app/#work"
+        },
+        {
+          "text": "Projects",
+          "url": "https://kwekudzata.vercel.app/#projects"
+        },
+        {
+          "text": "Data\r\n      Science",
+          "url": "https://kwekudzata.vercel.app/datascience.html"
+        },
+        {
+          "text": "Photography",
+          "url": "https://kwekudzata.vercel.app/photography.html"
+        },
+        {
+          "text": "Volunteer",
+          "url": "https://kwekudzata.vercel.app/#volunteer"
+        },
+        {
+          "text": "Contact",
+          "url": "https://kwekudzata.vercel.app/#contact"
+        },
+        {
+          "text": "View Work",
+          "url": "https://kwekudzata.vercel.app/#projects"
+        },
+        {
+          "text": "Contact Me",
+          "url": "mailto:dzataemmanuel2@gmail.com"
+        },
+        {
+          "text": "Data Science",
+          "url": "https://kwekudzata.vercel.app/datascience.html"
+        },
+        {
+          "text": "Photography",
+          "url": "https://kwekudzata.vercel.app/photography.html"
+        },
+        {
+          "text": "Creative MediaPhotography, Web Design, Digital Content.",
+          "url": "https://kwekudzata.vercel.app/photography.html"
+        },
+        {
+          "text": "Engineers Week\r\n                Celebration ProjectA high-end interactive 3D web experience that visually explores the evolution of engineering — from the\r\n              first mechanical wheel to modern artificial intelligence systems.",
+          "url": "https://engineeringtimeline.vercel.app/"
+        },
+        {
+          "text": "Progress TrackerA full-stack web application for tracking daily personal goals and visualizing progress over time.",
+          "url": "https://progress-tracker-968f.onrender.com"
+        },
+        {
+          "text": "STEM\r\n                Visual StorytellingDocumentary initiative capturing stories of young innovators.",
+          "url": "https://kwekudzata.pixieset.com/girlsinictday"
+        },
+        {
+          "text": "Digital Branding InitiativeClean, responsive portfolio website for personal branding.",
+          "url": "https://nathanielnashbobbie.vercel.app"
+        },
+        {
+          "text": "Sales\r\n                Report DashboardPower BI dashboard for visually compelling business insights.",
+          "url": "https://github.com/kwekudzata/Sales-Report-Dashboard"
+        },
+        {
+          "text": "Customer Behavior AnalysisData cleaning, EDA & segmentation using Python (Pandas, Matplotlib).",
+          "url": "https://github.com/kwekudzata/Customer-Behavior-Analysis"
+        },
+        {
+          "text": "RFM\r\n                Customer SegmentationPython-based analysis performing RFM segmentation for targeted marketing.",
+          "url": "https://github.com/kwekudzata/RFM-Analysis"
+        },
+        {
+          "text": "CAA\r\n                Region II ChampionshipsSports photography documenting the Ghana Athletics Association at the CAA Region II Championship.",
+          "url": "https://kwekudzata.pixieset.com/gaaatcaaregioniiseniorchampionship"
+        },
+        {
+          "text": "View Data Science Archive",
+          "url": "https://kwekudzata.vercel.app/datascience.html"
+        },
+        {
+          "text": "Get in Touch",
+          "url": "mailto:dzataemmanuel2@gmail.com"
+        },
+        {
+          "text": "GitHub",
+          "url": "https://github.com/kwekudzata"
+        },
+        {
+          "text": "Instagram",
+          "url": "https://www.instagram.com/kwekudzata/"
+        },
+        {
+          "text": "X\r\n            (Twitter)",
+          "url": "https://x.com/kwekudzata"
+        }
+      ],
+      "raw_text_snippet": "Dzata Kweku Emmanuel - Creative Technologist\nDZATA.\nAbout\nWork\nProjects\nPhotography\nVolunteer\nContact\nAbout\nWork\nProjects\nData\r\n      Science\nPhotography\nVolunteer\nContact\nHi, I'm\nEmmanuel\n.\nA Creative Technologist empowering communities through Data, Design, and Storytelling.\nBridging creativity, innovation, and community impact. Skilled in STEM education, digital\r\n            branding, and visual storytelling.\nView Work\nContact Me\nData Science\nPhotography\nExpertise\nSTEM & Tech\nData Analytics, Data Visualization, STEM Tutor, IT Support.\nEntrepreneurship\nIdeation, Brand Building, Project Management.\nCreative Media\nPhotography, Web Design, Digital Content.\nSoft Skills\nLeadership, Mentoring, Communication.\nExperience\nSTEM Tutor & Content Creator\nSEEDAfrique | Jan 2024 – Present\nDesigning robotics lessons and producing visual content for brand engagement.\nCorporate Photographer\nSEEDAfrique | 2024 – Present\nDocumenting STEM stories and managing commercial photography projects.\nCorporate Photographer\nFireflyIO | 2024 – 2025\nDocumented STEM stories and managed commercial photography projects.\nPhotography Intern\nKawa Memories | Dec 2023 – Aug 2024\nAssisted in lighting setup and post-production workflows.\nSelected Work\nEngineers Week\r\n                Celebration Project\nA high-end interactive 3D web experience that visually explores the evolution of engineering — from the\r\n              first mechanical wheel to modern artificial intelligence systems.\nProgress Tracker\nA full-stack web application for tracking daily personal goals and visualizing progress over time.\nSTEM\r\n                Visual Storytelling\nDocumentary initiative capturing stories of young innovators.\nDigital Branding Initiative\nClean, responsive portfolio website for personal branding.\nSales\r\n                Report Dashboard\nPower BI dashboard for visually compelling business insights.\nCustomer Behavior Analysis\nData cleaning, EDA & segmentation using Python (Pandas, Matplotlib).\nRFM\r\n                Custom",
+      "word_count": 418
+    },
+    "formatted_result": "=== Scrape Results ===\nURL: https://kwekudzata.vercel.app/\nQuery: Fast\nTitle: Dzata Kweku Emmanuel - Creative Technologist\nDescription: N/A\nWord Count: 418\n\n--- Matched Content ---\n\n--- Headings ---\n  - Hi, I'mEmmanuel.\n  - Expertise\n  - STEM & Tech\n  - Entrepreneurship\n  - Creative Media\n  - Soft Skills\n  - Experience\n  - STEM Tutor & Content Creator\n  - Corporate Photographer\n  - Corporate Photographer\n  - Photography Intern\n  - Selected Work\n  - Engineers Week\r\n                Celebration Project\n  - Progress Tracker\n  - STEM\r\n                Visual Storytelling\n  - Digital Branding Initiative\n  - Sales\r\n                Report Dashboard\n  - Customer Behavior Analysis\n  - RFM\r\n                Customer Segmentation\n  - CAA\r\n                Region II Championships\n  - Volunteering\n  - Ghana Robotics Competition\n  - Ghana Code Club\n  - Coolest Project Ghana\n  - Education Fair\n  - Ghana Robotics Competition\n  - Tour Du Ghana 2025\n  - 13th African Games\n  - CAA Region II Senior Games\n  - Osagyefo Criteruim\n  - Let's Create Something.",
+    "timestamp": "2026-03-02T22:29:03.936872Z",
+    "status": "success",
+    "error": null,
+    "duration_ms": 706
+  },
+  {
+    "id": "e9db0582-8707-4a73-b5cf-1096786a50a4",
+    "url": "https://kwekudzata.vercel.app/",
+    "query": "Data",
+    "output_format": "text",
+    "result": {
+      "title": "Dzata Kweku Emmanuel - Creative Technologist",
+      "meta_description": null,
+      "matched_content": [
+        "Selected WorkEngineers Week\r\n                Celebration ProjectA high-end interactive 3D web experience that visually explores the evolution of engineering — from the\r\n              first mechanical wheel to modern artificial intelligence systems.Progress TrackerA full-stack web application for tracking daily personal goals and visualizing progress over time.STEM\r\n                Visual StorytellingDocumentary initiative capturing stories of young innovators.Digital Branding InitiativeClean, responsive portfolio website for personal branding.Sales\r\n                Report DashboardPower BI dashboard for visually compelling business insights.Customer Behavior AnalysisData cleaning, EDA & segmentation using Python (Pandas, Matplotlib).RFM\r\n                Customer SegmentationPython-based analysis performing RFM segmentation for targeted marketing.CAA\r\n                Region II ChampionshipsSports photography documenting the Ghana Athletics Association at the CAA Region II Championship.View Data Science Archive",
+        "Hi, I'mEmmanuel.A Creative Technologist empowering communities through Data, Design, and Storytelling.Bridging creativity, innovation, and community impact. Skilled in STEM education, digital\r\n            branding, and visual storytelling.View WorkContact MeData SciencePhotography",
+        "ExpertiseSTEM & TechData Analytics, Data Visualization, STEM Tutor, IT Support.EntrepreneurshipIdeation, Brand Building, Project Management.Creative MediaPhotography, Web Design, Digital Content.Soft SkillsLeadership, Mentoring, Communication.",
+        "AboutWorkProjectsData\r\n      SciencePhotographyVolunteerContact"
+      ],
+      "all_headings": [
+        "Hi, I'mEmmanuel.",
+        "Expertise",
+        "STEM & Tech",
+        "Entrepreneurship",
+        "Creative Media",
+        "Soft Skills",
+        "Experience",
+        "STEM Tutor & Content Creator",
+        "Corporate Photographer",
+        "Corporate Photographer",
+        "Photography Intern",
+        "Selected Work",
+        "Engineers Week\r\n                Celebration Project",
+        "Progress Tracker",
+        "STEM\r\n                Visual Storytelling",
+        "Digital Branding Initiative",
+        "Sales\r\n                Report Dashboard",
+        "Customer Behavior Analysis",
+        "RFM\r\n                Customer Segmentation",
+        "CAA\r\n                Region II Championships",
+        "Volunteering",
+        "Ghana Robotics Competition",
+        "Ghana Code Club",
+        "Coolest Project Ghana",
+        "Education Fair",
+        "Ghana Robotics Competition",
+        "Tour Du Ghana 2025",
+        "13th African Games",
+        "CAA Region II Senior Games",
+        "Osagyefo Criteruim",
+        "Let's Create Something."
+      ],
+      "all_links": [
+        {
+          "text": "DZATA.",
+          "url": "https://kwekudzata.vercel.app/#"
+        },
+        {
+          "text": "About",
+          "url": "https://kwekudzata.vercel.app/#about"
+        },
+        {
+          "text": "Work",
+          "url": "https://kwekudzata.vercel.app/#work"
+        },
+        {
+          "text": "Projects",
+          "url": "https://kwekudzata.vercel.app/#projects"
+        },
+        {
+          "text": "Photography",
+          "url": "https://kwekudzata.vercel.app/photography.html"
+        },
+        {
+          "text": "Volunteer",
+          "url": "https://kwekudzata.vercel.app/#volunteer"
+        },
+        {
+          "text": "Contact",
+          "url": "https://kwekudzata.vercel.app/#contact"
+        },
+        {
+          "text": "About",
+          "url": "https://kwekudzata.vercel.app/#about"
+        },
+        {
+          "text": "Work",
+          "url": "https://kwekudzata.vercel.app/#work"
+        },
+        {
+          "text": "Projects",
+          "url": "https://kwekudzata.vercel.app/#projects"
+        },
+        {
+          "text": "Data\r\n      Science",
+          "url": "https://kwekudzata.vercel.app/datascience.html"
+        },
+        {
+          "text": "Photography",
+          "url": "https://kwekudzata.vercel.app/photography.html"
+        },
+        {
+          "text": "Volunteer",
+          "url": "https://kwekudzata.vercel.app/#volunteer"
+        },
+        {
+          "text": "Contact",
+          "url": "https://kwekudzata.vercel.app/#contact"
+        },
+        {
+          "text": "View Work",
+          "url": "https://kwekudzata.vercel.app/#projects"
+        },
+        {
+          "text": "Contact Me",
+          "url": "mailto:dzataemmanuel2@gmail.com"
+        },
+        {
+          "text": "Data Science",
+          "url": "https://kwekudzata.vercel.app/datascience.html"
+        },
+        {
+          "text": "Photography",
+          "url": "https://kwekudzata.vercel.app/photography.html"
+        },
+        {
+          "text": "Creative MediaPhotography, Web Design, Digital Content.",
+          "url": "https://kwekudzata.vercel.app/photography.html"
+        },
+        {
+          "text": "Engineers Week\r\n                Celebration ProjectA high-end interactive 3D web experience that visually explores the evolution of engineering — from the\r\n              first mechanical wheel to modern artificial intelligence systems.",
+          "url": "https://engineeringtimeline.vercel.app/"
+        },
+        {
+          "text": "Progress TrackerA full-stack web application for tracking daily personal goals and visualizing progress over time.",
+          "url": "https://progress-tracker-968f.onrender.com"
+        },
+        {
+          "text": "STEM\r\n                Visual StorytellingDocumentary initiative capturing stories of young innovators.",
+          "url": "https://kwekudzata.pixieset.com/girlsinictday"
+        },
+        {
+          "text": "Digital Branding InitiativeClean, responsive portfolio website for personal branding.",
+          "url": "https://nathanielnashbobbie.vercel.app"
+        },
+        {
+          "text": "Sales\r\n                Report DashboardPower BI dashboard for visually compelling business insights.",
+          "url": "https://github.com/kwekudzata/Sales-Report-Dashboard"
+        },
+        {
+          "text": "Customer Behavior AnalysisData cleaning, EDA & segmentation using Python (Pandas, Matplotlib).",
+          "url": "https://github.com/kwekudzata/Customer-Behavior-Analysis"
+        },
+        {
+          "text": "RFM\r\n                Customer SegmentationPython-based analysis performing RFM segmentation for targeted marketing.",
+          "url": "https://github.com/kwekudzata/RFM-Analysis"
+        },
+        {
+          "text": "CAA\r\n                Region II ChampionshipsSports photography documenting the Ghana Athletics Association at the CAA Region II Championship.",
+          "url": "https://kwekudzata.pixieset.com/gaaatcaaregioniiseniorchampionship"
+        },
+        {
+          "text": "View Data Science Archive",
+          "url": "https://kwekudzata.vercel.app/datascience.html"
+        },
+        {
+          "text": "Get in Touch",
+          "url": "mailto:dzataemmanuel2@gmail.com"
+        },
+        {
+          "text": "GitHub",
+          "url": "https://github.com/kwekudzata"
+        },
+        {
+          "text": "Instagram",
+          "url": "https://www.instagram.com/kwekudzata/"
+        },
+        {
+          "text": "X\r\n            (Twitter)",
+          "url": "https://x.com/kwekudzata"
+        }
+      ],
+      "raw_text_snippet": "Dzata Kweku Emmanuel - Creative Technologist\nDZATA.\nAbout\nWork\nProjects\nPhotography\nVolunteer\nContact\nAbout\nWork\nProjects\nData\r\n      Science\nPhotography\nVolunteer\nContact\nHi, I'm\nEmmanuel\n.\nA Creative Technologist empowering communities through Data, Design, and Storytelling.\nBridging creativity, innovation, and community impact. Skilled in STEM education, digital\r\n            branding, and visual storytelling.\nView Work\nContact Me\nData Science\nPhotography\nExpertise\nSTEM & Tech\nData Analytics, Data Visualization, STEM Tutor, IT Support.\nEntrepreneurship\nIdeation, Brand Building, Project Management.\nCreative Media\nPhotography, Web Design, Digital Content.\nSoft Skills\nLeadership, Mentoring, Communication.\nExperience\nSTEM Tutor & Content Creator\nSEEDAfrique | Jan 2024 – Present\nDesigning robotics lessons and producing visual content for brand engagement.\nCorporate Photographer\nSEEDAfrique | 2024 – Present\nDocumenting STEM stories and managing commercial photography projects.\nCorporate Photographer\nFireflyIO | 2024 – 2025\nDocumented STEM stories and managed commercial photography projects.\nPhotography Intern\nKawa Memories | Dec 2023 – Aug 2024\nAssisted in lighting setup and post-production workflows.\nSelected Work\nEngineers Week\r\n                Celebration Project\nA high-end interactive 3D web experience that visually explores the evolution of engineering — from the\r\n              first mechanical wheel to modern artificial intelligence systems.\nProgress Tracker\nA full-stack web application for tracking daily personal goals and visualizing progress over time.\nSTEM\r\n                Visual Storytelling\nDocumentary initiative capturing stories of young innovators.\nDigital Branding Initiative\nClean, responsive portfolio website for personal branding.\nSales\r\n                Report Dashboard\nPower BI dashboard for visually compelling business insights.\nCustomer Behavior Analysis\nData cleaning, EDA & segmentation using Python (Pandas, Matplotlib).\nRFM\r\n                Custom",
+      "word_count": 418
+    },
+    "formatted_result": "=== Scrape Results ===\nURL: https://kwekudzata.vercel.app/\nQuery: Data\nTitle: Dzata Kweku Emmanuel - Creative Technologist\nDescription: N/A\nWord Count: 418\n\n--- Matched Content ---\n  1. Selected WorkEngineers Week\r\n                Celebration ProjectA high-end interactive 3D web experience that visually explores the evolution of engineering — from the\r\n              first mechanical wheel to modern artificial intelligence systems.Progress TrackerA full-stack web application for tracking daily personal goals and visualizing progress over time.STEM\r\n                Visual StorytellingDocumentary initiative capturing stories of young innovators.Digital Branding InitiativeClean, responsive portfolio website for personal branding.Sales\r\n                Report DashboardPower BI dashboard for visually compelling business insights.Customer Behavior AnalysisData cleaning, EDA & segmentation using Python (Pandas, Matplotlib).RFM\r\n                Customer SegmentationPython-based analysis performing RFM segmentation for targeted marketing.CAA\r\n                Region II ChampionshipsSports photography documenting the Ghana Athletics Association at the CAA Region II Championship.View Data Science Archive\n  2. Hi, I'mEmmanuel.A Creative Technologist empowering communities through Data, Design, and Storytelling.Bridging creativity, innovation, and community impact. Skilled in STEM education, digital\r\n            branding, and visual storytelling.View WorkContact MeData SciencePhotography\n  3. ExpertiseSTEM & TechData Analytics, Data Visualization, STEM Tutor, IT Support.EntrepreneurshipIdeation, Brand Building, Project Management.Creative MediaPhotography, Web Design, Digital Content.Soft SkillsLeadership, Mentoring, Communication.\n  4. AboutWorkProjectsData\r\n      SciencePhotographyVolunteerContact\n\n--- Headings ---\n  - Hi, I'mEmmanuel.\n  - Expertise\n  - STEM & Tech\n  - Entrepreneurship\n  - Creative Media\n  - Soft Skills\n  - Experience\n  - STEM Tutor & Content Creator\n  - Corporate Photographer\n  - Corporate Photographer\n  - Photography Intern\n  - Selected Work\n  - Engineers Week\r\n                Celebration Project\n  - Progress Tracker\n  - STEM\r\n                Visual Storytelling\n  - Digital Branding Initiative\n  - Sales\r\n                Report Dashboard\n  - Customer Behavior Analysis\n  - RFM\r\n                Customer Segmentation\n  - CAA\r\n                Region II Championships\n  - Volunteering\n  - Ghana Robotics Competition\n  - Ghana Code Club\n  - Coolest Project Ghana\n  - Education Fair\n  - Ghana Robotics Competition\n  - Tour Du Ghana 2025\n  - 13th African Games\n  - CAA Region II Senior Games\n  - Osagyefo Criteruim\n  - Let's Create Something.",
+    "timestamp": "2026-03-02T22:16:52.332689Z",
+    "status": "success",
+    "error": null,
+    "duration_ms": 433
+  },
+  {
+    "id": "3508cd78-10e0-4378-8f45-8ec4fbc1d981",
+    "url": "https://kwekudzata.vercel.app/",
+    "query": "Data",
+    "output_format": "text",
+    "result": {
+      "title": "Dzata Kweku Emmanuel - Creative Technologist",
+      "meta_description": null,
+      "matched_content": [
+        "Selected WorkEngineers Week\r\n                Celebration ProjectA high-end interactive 3D web experience that visually explores the evolution of engineering — from the\r\n              first mechanical wheel to modern artificial intelligence systems.Progress TrackerA full-stack web application for tracking daily personal goals and visualizing progress over time.STEM\r\n                Visual StorytellingDocumentary initiative capturing stories of young innovators.Digital Branding InitiativeClean, responsive portfolio website for personal branding.Sales\r\n                Report DashboardPower BI dashboard for visually compelling business insights.Customer Behavior AnalysisData cleaning, EDA & segmentation using Python (Pandas, Matplotlib).RFM\r\n                Customer SegmentationPython-based analysis performing RFM segmentation for targeted marketing.CAA\r\n                Region II ChampionshipsSports photography documenting the Ghana Athletics Association at the CAA Region II Championship.View Data Science Archive",
+        "Hi, I'mEmmanuel.A Creative Technologist empowering communities through Data, Design, and Storytelling.Bridging creativity, innovation, and community impact. Skilled in STEM education, digital\r\n            branding, and visual storytelling.View WorkContact MeData SciencePhotography",
+        "ExpertiseSTEM & TechData Analytics, Data Visualization, STEM Tutor, IT Support.EntrepreneurshipIdeation, Brand Building, Project Management.Creative MediaPhotography, Web Design, Digital Content.Soft SkillsLeadership, Mentoring, Communication.",
+        "AboutWorkProjectsData\r\n      SciencePhotographyVolunteerContact"
+      ],
+      "all_headings": [
+        "Hi, I'mEmmanuel.",
+        "Expertise",
+        "STEM & Tech",
+        "Entrepreneurship",
+        "Creative Media",
+        "Soft Skills",
+        "Experience",
+        "STEM Tutor & Content Creator",
+        "Corporate Photographer",
+        "Corporate Photographer",
+        "Photography Intern",
+        "Selected Work",
+        "Engineers Week\r\n                Celebration Project",
+        "Progress Tracker",
+        "STEM\r\n                Visual Storytelling",
+        "Digital Branding Initiative",
+        "Sales\r\n                Report Dashboard",
+        "Customer Behavior Analysis",
+        "RFM\r\n                Customer Segmentation",
+        "CAA\r\n                Region II Championships",
+        "Volunteering",
+        "Ghana Robotics Competition",
+        "Ghana Code Club",
+        "Coolest Project Ghana",
+        "Education Fair",
+        "Ghana Robotics Competition",
+        "Tour Du Ghana 2025",
+        "13th African Games",
+        "CAA Region II Senior Games",
+        "Osagyefo Criteruim",
+        "Let's Create Something."
+      ],
+      "all_links": [
+        {
+          "text": "DZATA.",
+          "url": "https://kwekudzata.vercel.app/#"
+        },
+        {
+          "text": "About",
+          "url": "https://kwekudzata.vercel.app/#about"
+        },
+        {
+          "text": "Work",
+          "url": "https://kwekudzata.vercel.app/#work"
+        },
+        {
+          "text": "Projects",
+          "url": "https://kwekudzata.vercel.app/#projects"
+        },
+        {
+          "text": "Photography",
+          "url": "https://kwekudzata.vercel.app/photography.html"
+        },
+        {
+          "text": "Volunteer",
+          "url": "https://kwekudzata.vercel.app/#volunteer"
+        },
+        {
+          "text": "Contact",
+          "url": "https://kwekudzata.vercel.app/#contact"
+        },
+        {
+          "text": "About",
+          "url": "https://kwekudzata.vercel.app/#about"
+        },
+        {
+          "text": "Work",
+          "url": "https://kwekudzata.vercel.app/#work"
+        },
+        {
+          "text": "Projects",
+          "url": "https://kwekudzata.vercel.app/#projects"
+        },
+        {
+          "text": "Data\r\n      Science",
+          "url": "https://kwekudzata.vercel.app/datascience.html"
+        },
+        {
+          "text": "Photography",
+          "url": "https://kwekudzata.vercel.app/photography.html"
+        },
+        {
+          "text": "Volunteer",
+          "url": "https://kwekudzata.vercel.app/#volunteer"
+        },
+        {
+          "text": "Contact",
+          "url": "https://kwekudzata.vercel.app/#contact"
+        },
+        {
+          "text": "View Work",
+          "url": "https://kwekudzata.vercel.app/#projects"
+        },
+        {
+          "text": "Contact Me",
+          "url": "mailto:dzataemmanuel2@gmail.com"
+        },
+        {
+          "text": "Data Science",
+          "url": "https://kwekudzata.vercel.app/datascience.html"
+        },
+        {
+          "text": "Photography",
+          "url": "https://kwekudzata.vercel.app/photography.html"
+        },
+        {
+          "text": "Creative MediaPhotography, Web Design, Digital Content.",
+          "url": "https://kwekudzata.vercel.app/photography.html"
+        },
+        {
+          "text": "Engineers Week\r\n                Celebration ProjectA high-end interactive 3D web experience that visually explores the evolution of engineering — from the\r\n              first mechanical wheel to modern artificial intelligence systems.",
+          "url": "https://engineeringtimeline.vercel.app/"
+        },
+        {
+          "text": "Progress TrackerA full-stack web application for tracking daily personal goals and visualizing progress over time.",
+          "url": "https://progress-tracker-968f.onrender.com"
+        },
+        {
+          "text": "STEM\r\n                Visual StorytellingDocumentary initiative capturing stories of young innovators.",
+          "url": "https://kwekudzata.pixieset.com/girlsinictday"
+        },
+        {
+          "text": "Digital Branding InitiativeClean, responsive portfolio website for personal branding.",
+          "url": "https://nathanielnashbobbie.vercel.app"
+        },
+        {
+          "text": "Sales\r\n                Report DashboardPower BI dashboard for visually compelling business insights.",
+          "url": "https://github.com/kwekudzata/Sales-Report-Dashboard"
+        },
+        {
+          "text": "Customer Behavior AnalysisData cleaning, EDA & segmentation using Python (Pandas, Matplotlib).",
+          "url": "https://github.com/kwekudzata/Customer-Behavior-Analysis"
+        },
+        {
+          "text": "RFM\r\n                Customer SegmentationPython-based analysis performing RFM segmentation for targeted marketing.",
+          "url": "https://github.com/kwekudzata/RFM-Analysis"
+        },
+        {
+          "text": "CAA\r\n                Region II ChampionshipsSports photography documenting the Ghana Athletics Association at the CAA Region II Championship.",
+          "url": "https://kwekudzata.pixieset.com/gaaatcaaregioniiseniorchampionship"
+        },
+        {
+          "text": "View Data Science Archive",
+          "url": "https://kwekudzata.vercel.app/datascience.html"
+        },
+        {
+          "text": "Get in Touch",
+          "url": "mailto:dzataemmanuel2@gmail.com"
+        },
+        {
+          "text": "GitHub",
+          "url": "https://github.com/kwekudzata"
+        },
+        {
+          "text": "Instagram",
+          "url": "https://www.instagram.com/kwekudzata/"
+        },
+        {
+          "text": "X\r\n            (Twitter)",
+          "url": "https://x.com/kwekudzata"
+        }
+      ],
+      "raw_text_snippet": "Dzata Kweku Emmanuel - Creative Technologist\nDZATA.\nAbout\nWork\nProjects\nPhotography\nVolunteer\nContact\nAbout\nWork\nProjects\nData\r\n      Science\nPhotography\nVolunteer\nContact\nHi, I'm\nEmmanuel\n.\nA Creative Technologist empowering communities through Data, Design, and Storytelling.\nBridging creativity, innovation, and community impact. Skilled in STEM education, digital\r\n            branding, and visual storytelling.\nView Work\nContact Me\nData Science\nPhotography\nExpertise\nSTEM & Tech\nData Analytics, Data Visualization, STEM Tutor, IT Support.\nEntrepreneurship\nIdeation, Brand Building, Project Management.\nCreative Media\nPhotography, Web Design, Digital Content.\nSoft Skills\nLeadership, Mentoring, Communication.\nExperience\nSTEM Tutor & Content Creator\nSEEDAfrique | Jan 2024 – Present\nDesigning robotics lessons and producing visual content for brand engagement.\nCorporate Photographer\nSEEDAfrique | 2024 – Present\nDocumenting STEM stories and managing commercial photography projects.\nCorporate Photographer\nFireflyIO | 2024 – 2025\nDocumented STEM stories and managed commercial photography projects.\nPhotography Intern\nKawa Memories | Dec 2023 – Aug 2024\nAssisted in lighting setup and post-production workflows.\nSelected Work\nEngineers Week\r\n                Celebration Project\nA high-end interactive 3D web experience that visually explores the evolution of engineering — from the\r\n              first mechanical wheel to modern artificial intelligence systems.\nProgress Tracker\nA full-stack web application for tracking daily personal goals and visualizing progress over time.\nSTEM\r\n                Visual Storytelling\nDocumentary initiative capturing stories of young innovators.\nDigital Branding Initiative\nClean, responsive portfolio website for personal branding.\nSales\r\n                Report Dashboard\nPower BI dashboard for visually compelling business insights.\nCustomer Behavior Analysis\nData cleaning, EDA & segmentation using Python (Pandas, Matplotlib).\nRFM\r\n                Custom",
+      "word_count": 418
+    },
+    "formatted_result": "=== Scrape Results ===\nURL: https://kwekudzata.vercel.app/\nQuery: Data\nTitle: Dzata Kweku Emmanuel - Creative Technologist\nDescription: N/A\nWord Count: 418\n\n--- Matched Content ---\n  1. Selected WorkEngineers Week\r\n                Celebration ProjectA high-end interactive 3D web experience that visually explores the evolution of engineering — from the\r\n              first mechanical wheel to modern artificial intelligence systems.Progress TrackerA full-stack web application for tracking daily personal goals and visualizing progress over time.STEM\r\n                Visual StorytellingDocumentary initiative capturing stories of young innovators.Digital Branding InitiativeClean, responsive portfolio website for personal branding.Sales\r\n                Report DashboardPower BI dashboard for visually compelling business insights.Customer Behavior AnalysisData cleaning, EDA & segmentation using Python (Pandas, Matplotlib).RFM\r\n                Customer SegmentationPython-based analysis performing RFM segmentation for targeted marketing.CAA\r\n                Region II ChampionshipsSports photography documenting the Ghana Athletics Association at the CAA Region II Championship.View Data Science Archive\n  2. Hi, I'mEmmanuel.A Creative Technologist empowering communities through Data, Design, and Storytelling.Bridging creativity, innovation, and community impact. Skilled in STEM education, digital\r\n            branding, and visual storytelling.View WorkContact MeData SciencePhotography\n  3. ExpertiseSTEM & TechData Analytics, Data Visualization, STEM Tutor, IT Support.EntrepreneurshipIdeation, Brand Building, Project Management.Creative MediaPhotography, Web Design, Digital Content.Soft SkillsLeadership, Mentoring, Communication.\n  4. AboutWorkProjectsData\r\n      SciencePhotographyVolunteerContact\n\n--- Headings ---\n  - Hi, I'mEmmanuel.\n  - Expertise\n  - STEM & Tech\n  - Entrepreneurship\n  - Creative Media\n  - Soft Skills\n  - Experience\n  - STEM Tutor & Content Creator\n  - Corporate Photographer\n  - Corporate Photographer\n  - Photography Intern\n  - Selected Work\n  - Engineers Week\r\n                Celebration Project\n  - Progress Tracker\n  - STEM\r\n                Visual Storytelling\n  - Digital Branding Initiative\n  - Sales\r\n                Report Dashboard\n  - Customer Behavior Analysis\n  - RFM\r\n                Customer Segmentation\n  - CAA\r\n                Region II Championships\n  - Volunteering\n  - Ghana Robotics Competition\n  - Ghana Code Club\n  - Coolest Project Ghana\n  - Education Fair\n  - Ghana Robotics Competition\n  - Tour Du Ghana 2025\n  - 13th African Games\n  - CAA Region II Senior Games\n  - Osagyefo Criteruim\n  - Let's Create Something.",
+    "timestamp": "2026-03-02T22:09:30.053220Z",
+    "status": "success",
+    "error": null,
+    "duration_ms": 465
+  },
+  {
     "id": "b1a170dd-4328-4213-9d18-06fa5be63f12",
     "url": "https://engineeringtimeline.vercel.app/",
     "query": "Internet",

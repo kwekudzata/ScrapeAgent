@@ -1,0 +1,809 @@
+<html class="dark" lang="en">
+
+<head>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#3b82f6", // Keeping a standard blue for primary utility, but usage will be strictly monochrome per prompt instructions
+            "background-light": "#ffffff",
+            "background-dark": "#000000",
+            "surface-light": "#f3f4f6",
+            "surface-dark": "#111111", // Slightly lighter than pure black for sidebar/cards
+            "border-light": "#e5e7eb",
+            "border-dark": "#333333",
+          },
+          fontFamily: {
+            display: ["Geist Mono", "Fira Code", "monospace"],
+            sans: ["Inter", "sans-serif"],
+          },
+          borderRadius: {
+            DEFAULT: "0.5rem",
+            'pill': '9999px',
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          }
+        },
+      },
+    };
+  </script>
+
+
+
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>Cobalt Style ScrapeAgent Dashboard</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Fira+Code:wght@400;500&amp;display=swap"
+    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&amp;display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-mono {
+      font-family: 'Geist Mono', 'Fira Code', monospace;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #333;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #555;
+    }
+  </style>
+</head>
+
+<body
+  class="bg-background-light dark:bg-background-dark text-gray-900 dark:text-gray-100 min-h-screen flex flex-col md:flex-row transition-colors duration-200 overflow-x-hidden">
+  <aside
+    class="w-full md:w-20 bg-surface-light dark:bg-black border-r border-border-light dark:border-border-dark flex md:flex-col justify-between items-center py-4 md:py-8 px-4 md:px-0 fixed md:relative bottom-0 z-50 md:z-0 md:h-screen shadow-[0_-1px_3px_rgba(0,0,0,0.1)] md:shadow-none">
+    <div class="hidden md:flex flex-col items-center gap-6">
+      <button
+        class="w-12 h-12 flex items-center justify-center rounded-xl bg-gray-200 dark:bg-white text-black hover:scale-105 transition-transform">
+        <span class="material-icons-outlined text-2xl">dataset</span>
+      </button>
+      <div class="h-px w-8 bg-gray-300 dark:bg-gray-800"></div>
+      <button id="history-btn-desktop"
+        class="p-3 rounded-lg hover:bg-gray-200 dark:hover:bg-surface-dark text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors group relative">
+        <span class="material-icons-outlined">history</span>
+        <span
+          class="absolute left-14 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">History</span>
+      </button>
+    </div>
+    <div class="flex md:hidden w-full justify-around items-center">
+      <button id="history-btn-mobile"
+        class="p-2 text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors"><span
+          class="material-icons-outlined">history</span></button>
+      <button
+        class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-200 dark:bg-white text-black shadow"><span
+          class="material-icons-outlined">add</span></button>
+      <button
+        class="p-2 text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors"><span
+          class="material-icons-outlined">person</span></button>
+    </div>
+    <div class="hidden md:flex flex-col items-center gap-4">
+      <button
+        class="p-3 rounded-lg hover:bg-gray-200 dark:hover:bg-surface-dark text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors group relative">
+        <span class="material-icons-outlined">favorite_border</span>
+        <span
+          class="absolute left-14 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">Donate</span>
+      </button>
+      <button
+        class="p-3 rounded-lg hover:bg-gray-200 dark:hover:bg-surface-dark text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors group relative">
+        <span class="material-icons-outlined">info</span>
+        <span
+          class="absolute left-14 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">About</span>
+      </button>
+    </div>
+  </aside>
+  <main
+    class="flex-1 relative flex flex-col items-center p-6 md:p-12 pb-28 md:pb-12 min-h-screen md:min-h-0 w-full overflow-y-auto">
+    <div class="absolute top-4 md:top-6 left-0 right-0 flex justify-center pointer-events-none">
+      <div
+        class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-light dark:bg-surface-dark border border-gray-200 dark:border-border-dark pointer-events-auto shadow-sm">
+        <span class="material-icons-outlined text-sm text-gray-400">dns</span>
+        <span class="text-xs font-mono text-gray-500 dark:text-gray-400">scraper status: active</span>
+      </div>
+    </div>
+    <div class="absolute top-4 md:top-6 right-4 md:right-6 flex gap-3 pointer-events-none">
+      <button
+        class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-light dark:bg-surface-dark border border-gray-200 dark:border-border-dark text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors pointer-events-auto shadow-sm">
+        <span class="material-icons-outlined text-lg">dark_mode</span>
+      </button>
+      <button id="btn-download-result"
+        class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-light dark:bg-surface-dark border border-gray-200 dark:border-border-dark text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors pointer-events-auto shadow-sm">
+        <span class="material-icons-outlined text-lg">download</span>
+      </button>
+    </div>
+    <div class="w-full max-w-3xl flex flex-col items-center gap-8 z-10">
+      <div class="relative group">
+        <div
+          class="absolute -top-16 left-1/2 -translate-x-1/2 bg-surface-dark border border-gray-700 text-gray-300 px-4 py-3 rounded-lg text-xs font-mono w-48 text-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none shadow-xl">
+          system ready for input...
+          <div
+            class="absolute bottom-[-6px] left-1/2 -translate-x-1/2 w-3 h-3 bg-surface-dark border-b border-r border-gray-700 transform rotate-45">
+          </div>
+        </div>
+        <svg class="text-black dark:text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.1)]" fill="none" height="120"
+          viewBox="0 0 24 24" width="120" xmlns="http://www.w3.org/2000/svg">
+          <path class="opacity-10"
+            d="M12 2C8 2 4 5 4 9C4 13.5 7 18 12 22C17 18 20 13.5 20 9C20 5 16 2 12 2ZM12 4C14.5 4 17 6 17 9C17 12 15 15 12 18C9 15 7 12 7 9C7 6 9.5 4 12 4Z"
+            stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="0.5"></path>
+          <path d="M15.5 8.5C15.5 8.5 14 9.5 12 9.5C10 9.5 8.5 8.5 8.5 8.5" stroke="currentColor" stroke-linecap="round"
+            stroke-linejoin="round" stroke-width="1.5"></path>
+          <path d="M9 11.5L8 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+            stroke-width="1.5"></path>
+          <path d="M15 11.5L16 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+            stroke-width="1.5"></path>
+          <path d="M6 7L3 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+          </path>
+          <path d="M18 7L21 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+          </path>
+          <circle cx="9" cy="7" fill="currentColor" r="1"></circle>
+          <circle cx="15" cy="7" fill="currentColor" r="1"></circle>
+        </svg>
+      </div>
+      <div class="w-full relative group">
+        <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+          <span
+            class="material-icons-outlined text-gray-400 dark:text-gray-500 group-focus-within:text-black dark:group-focus-within:text-white transition-colors">link</span>
+        </div>
+        <input id="url-input"
+          class="w-full bg-surface-light dark:bg-black border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-gray-100 font-mono text-sm md:text-base rounded-full py-4 pl-12 pr-32 focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:border-transparent outline-none transition-all shadow-sm placeholder-gray-500"
+          placeholder="paste the link here" type="text" />
+        <div class="absolute inset-y-1 right-1">
+          <button id="paste-url-btn"
+            class="h-full px-6 rounded-full bg-gray-200 dark:bg-surface-dark hover:bg-gray-300 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-200 font-medium text-sm transition-colors flex items-center gap-2">
+            <span class="material-icons-outlined text-sm">content_paste</span>
+            <span>paste</span>
+          </button>
+        </div>
+      </div>
+      <div class="w-full relative group -mt-4">
+        <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+          <span
+            class="material-icons-outlined text-gray-400 dark:text-gray-500 group-focus-within:text-black dark:group-focus-within:text-white transition-colors">search</span>
+        </div>
+        <input id="query-input"
+          class="w-full bg-surface-light dark:bg-black border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-gray-100 font-mono text-sm md:text-base rounded-full py-4 pl-12 pr-6 focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:border-transparent outline-none transition-all shadow-sm placeholder-gray-500"
+          placeholder="what should I extract?" type="text" />
+      </div>
+      <div class="w-full flex flex-wrap justify-center gap-3">
+        <button id="btn-auto-mode"
+          class="bg-gradient-to-r from-gray-100 to-gray-200 dark:from-white dark:to-gray-200 hover:from-gray-200 hover:to-gray-300 text-black px-5 py-2.5 rounded-full font-medium text-sm flex items-center gap-2 transition-all shadow-sm hover:shadow hover:scale-[1.02]">
+          <span class="material-icons-outlined text-yellow-600 text-base">auto_awesome</span>
+          Scrape
+        </button>
+        <div id="format-toggles"
+          class="flex items-center bg-surface-light dark:bg-surface-dark border border-gray-200 dark:border-border-dark rounded-full p-1">
+          <button data-format="json"
+            class="format-btn px-4 py-1.5 rounded-full text-xs font-mono bg-white dark:bg-gray-800 text-black dark:text-white shadow-sm transition-all selection-active">JSON</button>
+          <button data-format="markdown"
+            class="format-btn px-4 py-1.5 rounded-full text-xs font-mono text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-all">MD</button>
+          <button data-format="text"
+            class="format-btn px-4 py-1.5 rounded-full text-xs font-mono text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-all">TXT</button>
+        </div>
+        <button id="btn-render-js"
+          class="bg-surface-light dark:bg-surface-dark border border-gray-200 dark:border-border-dark hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300 px-5 py-2.5 rounded-full font-medium text-sm flex items-center gap-2 transition-colors">
+          <span class="material-icons-outlined text-purple-500 text-base">javascript</span>
+          render js
+        </button>
+      </div>
+      <div class="w-full flex flex-wrap justify-center gap-4 mt-2">
+        <button id="btn-sms"
+          class="group flex items-center gap-2 bg-transparent hover:bg-surface-light dark:hover:bg-surface-dark px-3 py-1.5 rounded-full border border-dashed border-gray-300 dark:border-gray-700 hover:border-solid transition-all relative">
+          <span
+            class="material-icons-outlined text-gray-400 dark:text-gray-500 text-sm group-hover:text-blue-500">sms</span>
+          <span id="sms-status-text" class="text-xs font-mono text-gray-500 dark:text-gray-400">alerts: off</span>
+        </button>
+        <button id="btn-interval"
+          class="group flex items-center gap-2 bg-transparent hover:bg-surface-light dark:hover:bg-surface-dark px-3 py-1.5 rounded-full border border-dashed border-gray-300 dark:border-gray-700 hover:border-solid transition-all relative">
+          <span
+            class="material-icons-outlined text-gray-400 dark:text-gray-500 text-sm group-hover:text-green-500">timer</span>
+          <span id="interval-status-text" class="text-xs font-mono text-gray-500 dark:text-gray-400">schedule:
+            off</span>
+        </button>
+      </div>
+
+      <!-- HIDDEN ADVANCED OPTIONS POPUPS -->
+      <div id="sms-popup"
+        class="hidden w-full max-w-lg mt-2 bg-surface-light dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-2xl p-4 shadow-lg transition-all">
+        <div class="flex flex-col gap-3">
+          <div class="flex justify-between items-center">
+            <label class="text-xs font-mono text-gray-500 dark:text-gray-400">Phone Number (E.164 format, e.g.
+              +1234567890)</label>
+            <button id="btn-delivery-method" data-method="sms"
+              class="text-xs px-2 py-1 rounded bg-gray-200 dark:bg-black text-gray-800 dark:text-gray-200 hover:text-blue-500 transition-colors">Method:
+              SMS</button>
+          </div>
+          <input id="phone-input" type="text"
+            class="w-full bg-white dark:bg-black border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-gray-100 font-mono text-sm rounded-lg py-2 px-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all placeholder-gray-500"
+            placeholder="+1234567890" />
+        </div>
+      </div>
+
+      <div id="schedule-popup"
+        class="hidden w-full max-w-lg mt-2 bg-surface-light dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-2xl p-4 shadow-lg transition-all">
+        <div class="flex flex-col gap-4">
+          <div>
+            <p class="text-xs font-mono text-gray-500 dark:text-gray-400 mb-2">Run every:</p>
+            <div class="flex gap-4">
+              <label class="flex items-center gap-2 text-sm text-gray-800 dark:text-gray-200 cursor-pointer"><input
+                  type="radio" name="scheduleInterval" value="5" checked class="accent-green-500"> 5m</label>
+              <label class="flex items-center gap-2 text-sm text-gray-800 dark:text-gray-200 cursor-pointer"><input
+                  type="radio" name="scheduleInterval" value="15" class="accent-green-500"> 15m</label>
+              <label class="flex items-center gap-2 text-sm text-gray-800 dark:text-gray-200 cursor-pointer"><input
+                  type="radio" name="scheduleInterval" value="30" class="accent-green-500"> 30m</label>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs font-mono text-gray-500 dark:text-gray-400 mb-2">Stop condition:</p>
+            <div class="flex gap-4">
+              <label class="flex items-center gap-2 text-sm text-gray-800 dark:text-gray-200 cursor-pointer"><input
+                  type="radio" name="stopCondition" value="manual" checked class="accent-green-500"> Manual</label>
+              <label class="flex items-center gap-2 text-sm text-gray-800 dark:text-gray-200 cursor-pointer"><input
+                  type="radio" name="stopCondition" value="max_runs" class="accent-green-500"> Max Runs</label>
+            </div>
+            <input type="number" id="maxRunsInput" min="1" placeholder="Ex: 5"
+              class="hidden mt-2 w-full bg-white dark:bg-black border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-gray-100 font-mono text-sm rounded-lg py-2 px-3 focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition-all placeholder-gray-500" />
+          </div>
+          <button id="btn-schedule-submit"
+            class="w-full py-2 bg-green-500 text-black rounded-lg text-sm font-bold shadow-sm hover:scale-[1.02] transition-transform">START
+            SCHEDULE</button>
+        </div>
+      </div>
+
+      <!-- RESULTS CONTAINER (HIDDEN INITIALLY) -->
+      <div id="results-container" class="hidden w-full max-w-4xl mt-6">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm font-mono text-gray-600 dark:text-gray-400">Extraction Results</h3>
+          <button id="btn-copy-result"
+            class="text-gray-400 hover:text-black dark:hover:text-white transition-colors"><span
+              class="material-icons-outlined text-sm">content_copy</span></button>
+        </div>
+        <div
+          class="bg-surface-light dark:bg-surface-dark border border-gray-200 dark:border-border-dark rounded-xl overflow-hidden shadow-lg h-[400px] flex">
+          <div
+            class="w-12 border-r border-gray-200 dark:border-border-dark bg-gray-50 dark:bg-[#0a0a0a] flex flex-col items-center py-4 gap-4">
+            <!-- Code block line numbers decorative -->
+            <div class="text-[10px] font-mono text-gray-400 dark:text-gray-600 space-y-1">
+              <p>1</p>
+              <p>2</p>
+              <p>3</p>
+              <p>4</p>
+              <p>5</p>
+            </div>
+          </div>
+          <div class="flex-1 p-4 overflow-auto bg-white dark:bg-black">
+            <pre id="result-output" class="text-xs font-mono text-gray-800 dark:text-gray-200 leading-relaxed"></pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="fixed bottom-24 md:bottom-6 right-6 flex flex-col gap-2 z-50 pointer-events-none">
+      <div id="system-status-panel"
+        class="bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 shadow-lg rounded-lg p-4 flex items-center gap-3 w-80 transform transition-all translate-y-0 opacity-100 animate-[pulse-slow_4s_ease-in-out_infinite]">
+        <div id="system-status-dot" class="w-2 h-2 rounded-full bg-green-500"></div>
+        <div class="flex-1">
+          <p class="text-xs font-mono text-gray-500 dark:text-gray-400 uppercase mb-0.5">System</p>
+          <p id="system-status-text" class="text-sm text-gray-800 dark:text-gray-200">Ready to scrape. Paste a valid URL
+            to begin.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR OVERLAYS -->
+    <div id="history-sidebar"
+      class="fixed top-0 left-0 w-80 h-full bg-black border-r border-gray-200 dark:border-gray-800 z-[60] shadow-2xl transform -translate-x-full transition-transform duration-300 flex flex-col">
+      <div class="p-6 flex items-center justify-between border-b border-gray-200 dark:border-gray-800">
+        <h2 class="text-base font-bold dark:text-white flex items-center gap-2"><span
+            class="material-icons-outlined text-lg">history</span> History & Schedules</h2>
+        <button id="close-history-btn" class="text-gray-500 hover:text-black dark:hover:text-white"><span
+            class="material-icons-outlined">close</span></button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-4 space-y-6">
+        <div>
+          <h3 class="text-xs font-mono text-gray-500 uppercase tracking-wider mb-3">Active Schedules</h3>
+          <div id="active-schedules-list" class="space-y-2">
+            <div class="px-3 py-2 text-xs font-mono text-gray-400 border border-gray-200 dark:border-gray-800 rounded">
+              No active schedules</div>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-mono text-gray-500 uppercase tracking-wider">Past Scrapes</h3>
+            <button id="clear-history-btn" class="text-[10px] text-red-500 hover:text-red-400 font-mono">Clear
+              All</button>
+          </div>
+          <div id="history-list" class="space-y-2">
+            <div class="px-3 py-2 text-xs font-mono text-gray-400 border border-gray-200 dark:border-gray-800 rounded">
+              No history yet</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="absolute bottom-6 left-0 right-0 text-center pointer-events-none md:pointer-events-auto">
+      <p class="text-xs text-gray-400 dark:text-gray-600 font-mono">
+        by using this tool, you agree to <a
+          class="underline hover:text-gray-600 dark:hover:text-gray-400 pointer-events-auto" href="#">terms and ethics
+          of use</a>
+      </p>
+    </div>
+  </main>
+  <script>
+    const API_BASE = "http://localhost:8000";
+    let lastResult = null;
+    let countdownInterval = null;
+    let pollingInterval = null;
+    let activeScheduleId = null;
+    let activeCountdownIntervalId = null;
+
+    // --- State Variables ---
+    let currentFormat = "json";
+    let isRenderJs = false;
+    let smsNumber = "";
+    let deliveryMethod = "sms";
+    let scheduleInterval = "";
+
+    // --- DOM Elements ---
+    const urlInput = document.getElementById("url-input");
+    const queryInput = document.getElementById("query-input");
+    const sysText = document.getElementById("system-status-text");
+    const sysDot = document.getElementById("system-status-dot");
+
+    // --- System Status Updates ---
+    function setSystemStatus(message, loading = false) {
+      sysText.textContent = message;
+      if (loading) {
+        sysDot.className = "w-2 h-2 rounded-full bg-yellow-500 animate-pulse";
+      } else if (message.toLowerCase().includes("fail") || message.toLowerCase().includes("error")) {
+        sysDot.className = "w-2 h-2 rounded-full bg-red-500";
+      } else {
+        sysDot.className = "w-2 h-2 rounded-full bg-green-500";
+      }
+    }
+
+    // --- Format Toggles ---
+    document.querySelectorAll(".format-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        document.querySelectorAll(".format-btn").forEach(b => {
+          b.classList.remove("bg-white", "dark:bg-gray-800", "text-black", "dark:text-white");
+          b.classList.add("text-gray-500", "dark:text-gray-400");
+        });
+        e.target.classList.remove("text-gray-500", "dark:text-gray-400");
+        e.target.classList.add("bg-white", "dark:bg-gray-800", "text-black", "dark:text-white");
+        currentFormat = e.target.dataset.format;
+      });
+    });
+
+    // --- Render JS Toggle ---
+    const btnRenderJs = document.getElementById("btn-render-js");
+    btnRenderJs.addEventListener("click", () => {
+      isRenderJs = !isRenderJs;
+      if (isRenderJs) {
+        btnRenderJs.classList.add("bg-purple-100", "dark:bg-purple-900", "border-purple-300", "dark:border-purple-700");
+      } else {
+        btnRenderJs.classList.remove("bg-purple-100", "dark:bg-purple-900", "border-purple-300", "dark:border-purple-700");
+      }
+    });
+
+    // --- Popups Toggles ---
+    const smsPopup = document.getElementById("sms-popup");
+    const schedulePopup = document.getElementById("schedule-popup");
+
+    document.getElementById("btn-sms").addEventListener("click", () => {
+      schedulePopup.classList.add("hidden");
+      smsPopup.classList.toggle("hidden");
+    });
+    document.getElementById("btn-interval").addEventListener("click", () => {
+      smsPopup.classList.add("hidden");
+      schedulePopup.classList.toggle("hidden");
+    });
+
+    // --- Delivery toggles ---
+    document.getElementById("btn-delivery-method").addEventListener("click", (e) => {
+      const btn = e.target;
+      deliveryMethod = btn.dataset.method === "sms" ? "whatsapp" : "sms";
+      btn.dataset.method = deliveryMethod;
+      btn.textContent = `Method: ${deliveryMethod.toUpperCase()}`;
+    });
+
+    // --- Scrape Logic ---
+    document.getElementById("btn-auto-mode").addEventListener("click", submitScrape);
+
+    async function submitScrape() {
+      let url = urlInput.value.trim();
+      const query = queryInput.value.trim();
+
+      if (!url) return setSystemStatus("Error: Enter a target URL");
+      if (!query) return setSystemStatus("Error: Enter extraction query");
+
+      if (!url.startsWith("http://") && !url.startsWith("https://")) {
+        url = `https://${url}`;
+        urlInput.value = url;
+      }
+
+      const payload = {
+        url,
+        query,
+        output_format: currentFormat,
+        render_js: isRenderJs
+      };
+
+      const phone = document.getElementById("phone-input").value.trim();
+      if (phone) {
+        payload.target_phone_number = phone;
+        payload.delivery_method = deliveryMethod;
+        document.getElementById("sms-status-text").textContent = "alerts: on";
+      }
+
+      setSystemStatus("Scraping started. Please wait...", true);
+      const btnAuthMode = document.getElementById("btn-auto-mode");
+      btnAuthMode.style.pointerEvents = "none";
+      btnAuthMode.style.opacity = "0.7";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/scrape`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+
+        displayResult(data);
+        await loadHistory();
+        setSystemStatus("Extraction successful.");
+      } catch (err) {
+        setSystemStatus(err.message || "Scrape failed");
+      } finally {
+        btnAuthMode.style.pointerEvents = "auto";
+        btnAuthMode.style.opacity = "1";
+      }
+    }
+
+    // --- Scheduling Logic ---
+    document.getElementById('btn-schedule-submit').addEventListener('click', createScheduledTask);
+    const maxRunsInput = document.getElementById('maxRunsInput');
+
+    document.querySelectorAll('input[name="stopCondition"]').forEach(rad => {
+      rad.addEventListener('change', (e) => {
+        if (e.target.value === 'max_runs') {
+          maxRunsInput.classList.remove('hidden');
+        } else {
+          maxRunsInput.classList.add('hidden');
+        }
+      });
+    });
+
+    async function createScheduledTask() {
+      let url = urlInput.value.trim();
+      const query = queryInput.value.trim();
+
+      if (!url) return setSystemStatus("Error: Enter a target URL");
+      if (!query) return setSystemStatus("Error: Enter extraction query");
+
+      if (!url.startsWith("http://") && !url.startsWith("https://")) {
+        url = `https://${url}`;
+        urlInput.value = url;
+      }
+
+      const payload = {
+        url,
+        query,
+        output_format: currentFormat,
+        render_js: isRenderJs
+      };
+
+      const phone = document.getElementById("phone-input").value.trim();
+      if (phone) {
+        payload.target_phone_number = phone;
+        payload.delivery_method = deliveryMethod;
+      }
+
+      payload.interval_minutes = parseInt(document.querySelector('input[name="scheduleInterval"]:checked').value);
+      const stopCondition = document.querySelector('input[name="stopCondition"]:checked').value;
+      if (stopCondition === 'max_runs') {
+        payload.max_runs = parseInt(maxRunsInput.value) || null;
+      }
+
+      const sBtn = document.getElementById('btn-schedule-submit');
+      sBtn.textContent = 'Scheduling...';
+      sBtn.disabled = true;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/schedule/create`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const data = await res.json();
+          throw new Error(data.detail || 'Failed to schedule task');
+        }
+
+        setSystemStatus("Task scheduled successfully!");
+        document.getElementById("interval-status-text").textContent = `schedule: ${payload.interval_minutes}m`;
+        schedulePopup.classList.add("hidden");
+
+        loadActiveSchedules();
+        startPolling();
+      } catch (err) {
+        setSystemStatus('Schedule Failed: ' + err.message);
+      } finally {
+        sBtn.textContent = 'START SCHEDULE';
+        sBtn.disabled = false;
+      }
+    }
+
+    async function loadActiveSchedules() {
+      try {
+        const res = await fetch(`${API_BASE}/api/schedule/list`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const schedules = data.active_schedules || [];
+        updateScheduleUI(schedules);
+      } catch (err) {
+        console.error('Failed to load active schedules', err);
+      }
+    }
+
+    function updateScheduleUI(schedules) {
+      const list = document.getElementById('active-schedules-list');
+      if (schedules.length === 0) {
+        list.innerHTML = '<div class="px-3 py-2 text-xs font-mono text-gray-400 border border-gray-200 dark:border-gray-800 rounded">No active schedules</div>';
+        return;
+      }
+
+      list.innerHTML = schedules.map(s => `
+          <div class="px-3 py-2 text-xs font-mono text-gray-400 border border-gray-200 dark:border-gray-800 rounded mb-2 w-full flex flex-col gap-1">
+             <div class="flex justify-between items-center text-white">
+                <span class="truncate pr-2">${escapeHtml(s.target_url)}</span>
+                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse shrink-0"></span>
+             </div>
+             <div class="text-[10px] text-gray-500 flex justify-between">
+                <span>Next: <span class="schedule-countdown font-bold text-green-500" data-next="${s.next_run_time}">Loading...</span></span>
+                <button onclick="stopSchedule('${s.id}')" class="text-red-400 hover:text-red-300 transition text-[10px]">stop</button>
+             </div>
+          </div>
+      `).join('');
+    }
+
+    async function stopSchedule(id) {
+      if (!confirm('Stop this scheduled task?')) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/schedule/stop/${id}`, { method: 'POST' });
+        if (res.ok) {
+          showToast('Schedule stopped', 'ok');
+          loadActiveSchedules();
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // --- Helpers ---
+    function escapeHtml(v) {
+      const d = document.createElement("div");
+      d.textContent = v || "";
+      return d.innerHTML;
+    }
+
+    function formatTs(ts) {
+      if (!ts) return "";
+      const d = new Date(ts);
+      return d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function displayResult(data) {
+      lastResult = data;
+      const resContainer = document.getElementById("results-container");
+      resContainer.classList.remove("hidden");
+
+      const out = document.getElementById("result-output");
+      if ((data.status || "").toLowerCase() === "success") {
+        const text = data.formatted_result || JSON.stringify(data.result || {}, null, 2);
+        out.innerHTML = escapeHtml(text);
+      } else {
+        out.innerHTML = escapeHtml(data.error || "Request failed");
+      }
+    }
+
+    document.getElementById("btn-copy-result").addEventListener("click", async () => {
+      const out = document.getElementById("result-output").innerText;
+      try {
+        await navigator.clipboard.writeText(out);
+        setSystemStatus("Result copied to clipboard!");
+      } catch {
+        setSystemStatus("Failed to copy result.");
+      }
+    });
+
+    document.getElementById("btn-download-result").addEventListener("click", () => {
+      if (!lastResult) {
+        setSystemStatus("Error: No result to download");
+        return;
+      }
+      const text = lastResult.formatted_result || JSON.stringify(lastResult.result || {}, null, 2);
+      const blob = new Blob([text], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `scrape-result.${currentFormat === 'json' ? 'json' : currentFormat === 'markdown' ? 'md' : 'txt'}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setSystemStatus("Result downloaded!");
+    });
+
+    document.getElementById("paste-url-btn").addEventListener("click", async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        document.getElementById("url-input").value = text;
+      } catch { }
+    });
+
+    // --- History Parsing ---
+    async function loadHistory() {
+      try {
+        setSystemStatus("Loading history...", true);
+        const res = await fetch(`${API_BASE}/api/history?limit=50`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        const items = data.items || [];
+        const container = document.getElementById("history-list");
+
+        if (!items.length) {
+          container.innerHTML = '<div class="px-3 py-2 text-xs font-mono text-gray-400 border border-gray-200 dark:border-gray-800 rounded">No history yet</div>';
+          setSystemStatus("Ready to scrape.");
+          return;
+        }
+
+        container.innerHTML = items.slice(0, 50).map((item) => {
+          let host = item.url || "";
+          try { host = new URL(item.url).hostname; } catch { }
+          const dot = (item.status || "").toLowerCase() === "success" ? "bg-green-500" : "bg-red-500";
+          return `
+            <button data-id="${item.id}" class="history-item w-full flex items-center gap-3 px-3 py-2.5 rounded hover:bg-gray-100 dark:hover:bg-gray-900 transition-colors group">
+              <span class="w-2 h-2 rounded-full ${dot} shrink-0"></span>
+              <span class="min-w-0 flex-1 text-left">
+                <span class="text-sm truncate text-gray-800 dark:text-gray-200 block font-mono">${escapeHtml(host)}</span>
+                <span class="text-[10px] text-gray-500 block font-mono uppercase">${escapeHtml(formatTs(item.timestamp))}</span>
+              </span>
+            </button>`;
+        }).join("");
+
+        // Bind clicks
+        container.querySelectorAll(".history-item").forEach(btn => {
+          btn.addEventListener("click", () => viewHistoryItem(btn.dataset.id));
+        });
+        setSystemStatus("Ready to scrape.");
+      } catch (err) {
+        console.error(err);
+        setSystemStatus("Failed to load history.");
+      }
+    }
+
+    async function viewHistoryItem(id) {
+      try {
+        setSystemStatus("Loading item details...", true);
+        const res = await fetch(`${API_BASE}/api/history/${id}`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+
+        // Restore form
+        urlInput.value = data.url || "";
+        queryInput.value = data.query || "";
+        currentFormat = data.output_format || "json";
+        isRenderJs = !!data.render_js;
+
+        // Update UI states for format/js
+        document.querySelectorAll(".format-btn").forEach(b => {
+          b.classList.remove("bg-white", "dark:bg-gray-800", "text-black", "dark:text-white");
+          b.classList.add("text-gray-500", "dark:text-gray-400");
+          if (b.dataset.format === currentFormat) {
+            b.classList.remove("text-gray-500", "dark:text-gray-400");
+            b.classList.add("bg-white", "dark:bg-gray-800", "text-black", "dark:text-white");
+          }
+        });
+
+        if (isRenderJs) {
+          btnRenderJs.classList.add("bg-purple-100", "dark:bg-purple-900", "border-purple-300", "dark:border-purple-700");
+        } else {
+          btnRenderJs.classList.remove("bg-purple-100", "dark:bg-purple-900", "border-purple-300", "dark:border-purple-700");
+        }
+
+        displayResult(data);
+        setSystemStatus("Historical data restored.");
+
+        // Close sidebar on mobile/desktop if needed (optional)
+        // sidebar.classList.add("-translate-x-full");
+
+      } catch (err) {
+        console.error(err);
+        setSystemStatus("Error loading history item.");
+      }
+    }
+
+    document.getElementById("clear-history-btn").addEventListener("click", async () => {
+      if (!confirm("Clear all history?")) return;
+      try {
+        await fetch(`${API_BASE}/api/history`, { method: "DELETE" });
+        loadHistory();
+      } catch { }
+    });
+
+    // --- Sidebar and Polling Management ---
+    const sidebar = document.getElementById("history-sidebar");
+
+    function openSidebar() {
+      sidebar.classList.remove("-translate-x-full");
+      loadHistory();
+      loadActiveSchedules();
+    }
+
+    document.getElementById("history-btn-desktop").addEventListener("click", openSidebar);
+    document.getElementById("history-btn-mobile").addEventListener("click", openSidebar);
+
+    document.getElementById("close-history-btn").addEventListener("click", () => {
+      sidebar.classList.add("-translate-x-full");
+    });
+
+    function startPolling() {
+      if (!pollingInterval) {
+        pollingInterval = setInterval(loadActiveSchedules, 10000);
+      }
+      if (!activeCountdownIntervalId) {
+        activeCountdownIntervalId = setInterval(() => {
+          const els = document.querySelectorAll('.schedule-countdown');
+          const now = new Date();
+          els.forEach(el => {
+            let nextRunStr = el.dataset.next;
+            if (!nextRunStr.endsWith('Z')) nextRunStr += 'Z';
+            const nextDate = new Date(nextRunStr);
+            let diff = nextDate - now;
+
+            if (diff <= 0) {
+              el.textContent = "Running now...";
+              el.classList.add("animate-pulse", "text-yellow-400");
+            } else {
+              el.classList.remove("animate-pulse", "text-yellow-400");
+              const m = Math.floor(diff / 60000);
+              const s = Math.floor((diff % 60000) / 1000);
+              el.textContent = `${m}m ${s}s`;
+            }
+          });
+        }, 1000);
+      }
+    }
+
+    // Init
+    loadHistory();
+    loadActiveSchedules();
+    startPolling();
+  </script>
+
+</body>
+
+</html>
