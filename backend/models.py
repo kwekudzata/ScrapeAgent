@@ -74,3 +74,46 @@ class ScrapeResponse(BaseModel):
     status: str = "success"
     error: Optional[str] = None
     duration_ms: Optional[int] = None
+
+class ScheduleRequest(BaseModel):
+    url: str = Field(..., description="Target URL to scrape")
+    query: str = Field(..., description="What information to extract")
+    output_format: OutputFormat = Field(default=OutputFormat.JSON)
+    custom_headers: Optional[Dict[str, str]] = None
+    render_js: bool = False
+    target_phone_number: Optional[str] = None
+    delivery_method: str = "sms"
+    
+    # Scheduling fields
+    interval_minutes: int
+    stop_condition: Optional[str] = "manual"  # "manual", "max_runs", "stop_time"
+    max_runs: Optional[int] = None
+    stop_time: Optional[datetime] = None
+
+class ScheduleStatus(BaseModel):
+    id: str
+    url: str
+    task: str
+    interval: int
+    status: str  # "active", "paused", "stopped", "completed"
+    next_run: datetime
+    runs_completed: int
+    max_runs: Optional[int]
+    stop_time: Optional[datetime]
+    created_at: datetime
+    results: List[dict]  # Store last 100 results
+    failed_runs: int
+    last_run_status: str  # "success", "failed", "running"
+    
+    # SMS / Delivery Configs
+    target_phone_number: Optional[str] = None
+    delivery_method: str = "sms"
+    output_format: OutputFormat = Field(default=OutputFormat.JSON)
+
+class ScheduleSummary(BaseModel):
+    id: str
+    url: str
+    interval: int
+    next_run: datetime
+    runs_completed: int
+    status: str

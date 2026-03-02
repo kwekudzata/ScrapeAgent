@@ -6,3 +6,5 @@ python-dotenv==1.0.1
 lxml
 playwright
 twilio
+apscheduler==3.10.4
+redis==5.0.1

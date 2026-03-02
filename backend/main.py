@@ -21,7 +21,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
 
 from config import settings
-from models import OutputFormat, ScrapeRequest, ScrapeResponse
+from models import OutputFormat, ScrapeRequest, ScrapeResponse, ScheduleRequest, ScheduleSummary
+from scheduler import schedule_manager
 from scraper import scrape
 from rate_limiter import rate_limiter, robots_checker
 from queue_manager import queue_manager
@@ -106,6 +107,16 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.on_event("startup")
+async def startup_event():
+    schedule_manager.start()
+
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    schedule_manager.shutdown()
 
 
 # ── Endpoints ────────────────────────────────────────────────────────────────
@@ -234,6 +245,80 @@ async def stop_automation():
         return {"message": "Automation stopped"}
     automation_task = None
     return {"message": "No automation running"}
+
+
+@app.post("/api/schedule/create")
+async def create_schedule(request: ScheduleRequest):
+    """Create a new scheduled task"""
+    schedule_id = schedule_manager.create_schedule(request)
+    return {
+        "schedule_id": schedule_id,
+        "status": "created",
+        "next_run": schedule_manager.get_schedule(schedule_id).next_run
+    }
+
+@app.get("/api/schedule/list")
+async def list_schedules(active_only: bool = True):
+    """List all schedules"""
+    schedules = schedule_manager.list_schedules(active_only)
+    
+    # Needs to match frontend expectation: data.active_schedules
+    summary_list = [
+        ScheduleSummary(
+            id=s.id,
+            url=s.url,
+            interval=s.interval,
+            next_run=s.next_run,
+            runs_completed=s.runs_completed,
+            status=s.status
+        ).dict() for s in schedules
+    ]
+    return {"active_schedules": summary_list}
+
+@app.get("/api/schedule/{schedule_id}")
+async def get_schedule(schedule_id: str):
+    """Get detailed schedule info"""
+    schedule = schedule_manager.get_schedule(schedule_id)
+    if not schedule:
+        raise HTTPException(status_code=404, detail="Schedule not found")
+    return schedule
+
+@app.post("/api/schedule/stop/all")
+async def stop_all_schedules():
+    """Stop all active schedules"""
+    for schedule_id in list(schedule_manager.schedules.keys()):
+        await schedule_manager.stop_schedule(schedule_id)
+    return {"status": "all schedules stopped"}
+
+@app.post("/api/schedule/stop/{schedule_id}")
+async def stop_schedule(schedule_id: str):
+    """Stop a schedule"""
+    await schedule_manager.stop_schedule(schedule_id)
+    return {"status": "stopped", "schedule_id": schedule_id}
+
+@app.get("/api/schedule/results/{schedule_id}")
+async def get_results(schedule_id: str, limit: int = 10):
+    """Get results for a schedule"""
+    schedule = schedule_manager.get_schedule(schedule_id)
+    if not schedule:
+        raise HTTPException(status_code=404, detail="Schedule not found")
+    
+    # Return last 'limit' results
+    return schedule.results[-limit:]
+
+@app.delete("/api/schedule/results/{schedule_id}")
+async def clear_results_endpoint(schedule_id: str):
+    """Clear all results for a schedule"""
+    schedule_manager.clear_results(schedule_id)
+    return {"status": "results cleared"}
+
+@app.delete("/api/schedule/{schedule_id}")
+async def delete_schedule(schedule_id: str):
+    """Permanently delete a schedule"""
+    await schedule_manager.stop_schedule(schedule_id)
+    if schedule_id in schedule_manager.schedules:
+        del schedule_manager.schedules[schedule_id]
+    return {"status": "deleted"}
 
 
 # ── Run ──────────────────────────────────────────────────────────────────────
