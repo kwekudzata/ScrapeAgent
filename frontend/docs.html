@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Documentation | ScrapeAgent</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "background-dark": "#000000",
+                        "surface-dark": "#111111",
+                        "border-dark": "#333333",
+                        "text-dim": "#888888",
+                        "code-key": "#f97316",
+                    },
+                    fontFamily: {
+                        mono: ["Geist Mono", "Fira Code", "monospace"],
+                        sans: ["Inter", "sans-serif"],
+                    }
+                },
+            },
+        };
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Fira+Code:wght@400;500&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&amp;display=swap" rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <style>
+        html, body {
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000;
+            scroll-behavior: smooth;
+        }
+
+        .font-mono {
+            font-family: 'Geist Mono', 'Fira Code', monospace;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #333333;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555555;
+        }
+
+        .nav-link.active {
+            color: white;
+            border-left: 2px solid white;
+            padding-left: 14px !important;
+        }
+
+        .nav-link.active span {
+            display: block !important;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-dark text-gray-300 h-screen flex flex-col selection:bg-white selection:text-black overflow-hidden">
+    <!-- Top Navigation -->
+    <nav class="w-full fixed top-0 z-50 bg-background-dark/80 backdrop-blur-md border-b border-white/10 h-16">
+        <div class="px-6 h-full flex items-center justify-between">
+            <a href="/" class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-white text-xl">dataset</span>
+                <span class="font-mono font-bold text-sm tracking-tight text-white">ScrapeAgent</span>
+                <span class="bg-white/10 text-white text-[10px] px-2 py-0.5 rounded font-mono ml-2">DOCS</span>
+            </a>
+            <div class="flex items-center gap-6">
+                <a class="font-mono text-sm text-gray-400 hover:text-white transition-colors flex items-center gap-2"
+                    href="/">
+                    Back to Site
+                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                </a>
+                <a href="dashboard"
+                    class="hidden md:flex px-4 py-1.5 rounded-full bg-white text-black font-bold text-[11px] font-mono tracking-tight hover:scale-105 transition-transform">
+                    DASHBOARD
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex flex-1 pt-16 w-full overflow-hidden">
+        <!-- Sidebar Navigation -->
+        <aside
+            class="w-64 border-r border-white/10 bg-background-dark hidden md:flex flex-col h-full overflow-y-auto pt-8 pb-32 shrink-0">
+            <nav class="px-6 space-y-8" id="sidebar-nav">
+                <div>
+                    <h4 class="text-[10px] font-mono font-bold text-gray-600 mb-4 uppercase tracking-widest">Getting
+                        Started</h4>
+                    <ul class="space-y-3">
+                        <li class="relative">
+                            <a class="nav-link font-mono text-sm text-gray-400 hover:text-white transition-colors block pl-4 active"
+                                href="#introduction">Introduction</a>
+                        </li>
+                        <li>
+                            <a class="nav-link font-mono text-sm text-gray-400 hover:text-white transition-colors block pl-4"
+                                href="#installation">Installation</a>
+                        </li>
+                        <li>
+                            <a class="nav-link font-mono text-sm text-gray-400 hover:text-white transition-colors block pl-4"
+                                href="#environment">Environment</a>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-[10px] font-mono font-bold text-gray-600 mb-4 uppercase tracking-widest">Core
+                        Concepts</h4>
+                    <ul class="space-y-3">
+                        <li>
+                            <a class="nav-link font-mono text-sm text-gray-400 hover:text-white transition-colors block pl-4"
+                                href="#ai-extraction">AI Extraction</a>
+                        </li>
+                        <li>
+                            <a class="nav-link font-mono text-sm text-gray-400 hover:text-white transition-colors block pl-4"
+                                href="#scheduling">Scheduling</a>
+                        </li>
+                        <li>
+                            <a class="nav-link font-mono text-sm text-gray-400 hover:text-white transition-colors block pl-4"
+                                href="#alerts">SMS Alerts</a>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-[10px] font-mono font-bold text-gray-600 mb-4 uppercase tracking-widest">API
+                        Reference</h4>
+                    <ul class="space-y-3">
+                        <li>
+                            <a class="nav-link font-mono text-sm text-gray-400 hover:text-white transition-colors block pl-4"
+                                href="#endpoints">Endpoints</a>
+                        </li>
+                        <li>
+                            <a class="nav-link font-mono text-sm text-gray-400 hover:text-white transition-colors block pl-4"
+                                href="#requests">Request Schema</a>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-[10px] font-mono font-bold text-gray-600 mb-4 uppercase tracking-widest">Deployment
+                    </h4>
+                    <ul class="space-y-3">
+                        <li>
+                            <a class="nav-link font-mono text-sm text-gray-400 hover:text-white transition-colors block pl-4"
+                                href="#deploy-render">Backend (Render)</a>
+                        </li>
+                        <li>
+                            <a class="nav-link font-mono text-sm text-gray-400 hover:text-white transition-colors block pl-4"
+                                href="#deploy-vercel">Frontend (Vercel)</a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto bg-background-dark pb-32" id="main-content">
+            <div class="max-w-4xl mx-auto px-6 lg:px-12 py-12 lg:py-16">
+                <!-- Introduction -->
+                <section id="introduction" class="mb-20 scroll-mt-32">
+                    <header class="mb-12">
+                        <p class="font-mono text-sm text-gray-500 mb-2">Getting Started</p>
+                        <h1 class="text-4xl font-mono font-bold text-white tracking-tight mb-4">Introduction</h1>
+                        <p class="text-lg text-gray-400 font-sans leading-relaxed">
+                            ScrapeAgent is the ultimate developer-first scraping utility. Built for speed, precision,
+                            and reliability, it allows you to extract structured data from any website with minimal
+                            configuration using AI orchestration.
+                        </p>
+                    </header>
+                    <div class="p-5 border border-white/10 rounded-lg bg-white/5 flex gap-4 items-start">
+                        <span class="material-symbols-outlined text-white text-xl shrink-0 mt-0.5">lightbulb</span>
+                        <div>
+                            <h4 class="text-white font-mono font-bold text-sm mb-1 mt-0">How it works</h4>
+                            <p class="text-gray-400 text-sm m-0">The architecture combines <span
+                                    class="text-white">FastAPI</span>, <span class="text-white">Playwright</span>, and
+                                <span class="text-white">Large Language Models</span> to visit pages, render JS, and
+                                extract exactly what you ask for in plain English.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <hr class="border-white/10 my-12" />
+
+                <!-- Installation -->
+                <section id="installation" class="mb-20 scroll-mt-24">
+                    <h2 class="text-2xl font-mono font-bold text-white mb-6">Installation</h2>
+                    <p class="text-gray-400 mb-6">Clone the repository and install dependencies to get started locally.
+                    </p>
+                    <div class="my-8 rounded-lg overflow-hidden border border-white/10 bg-surface-dark">
+                        <div class="flex items-center justify-between px-4 py-2 border-b border-white/10 bg-black/50">
+                            <span class="font-mono text-xs text-gray-500">Terminal</span>
+                            <button class="copy-btn text-gray-500 hover:text-white transition-colors"
+                                data-code="git clone https://github.com/kwekudzata/ScrapeAgent.git&#10;cd ScrapeAgent&#10;cd backend&#10;pip install -r requirements.txt&#10;playwright install chromium&#10;python main.py">
+                                <span class="material-symbols-outlined text-sm">content_copy</span>
+                            </button>
+                        </div>
+                        <div class="p-4 overflow-x-auto">
+                            <pre class="font-mono text-sm leading-relaxed m-0 text-gray-300"><code><span class="text-gray-600"># Clone & Setup</span>
+git clone https://github.com/kwekudzata/ScrapeAgent.git
+cd ScrapeAgent/backend
+
+<span class="text-gray-600"># Dependencies</span>
+pip install -r requirements.txt
+playwright install chromium
+
+<span class="text-gray-600"># Start Server</span>
+python main.py</code></pre>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Environment -->
+                <section id="environment" class="mb-20 scroll-mt-24">
+                    <h2 class="text-2xl font-mono font-bold text-white mb-6">Environment Variables</h2>
+                    <p class="text-gray-400 mb-6">Configure your `.env` file with the following keys for full
+                        functionality.</p>
+                    <div class="overflow-x-auto rounded-xl border border-white/10">
+                        <table class="min-w-full divide-y divide-white/10 bg-surface-dark">
+                            <thead class="bg-black/50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-[10px] font-mono uppercase text-gray-500">
+                                        Variable</th>
+                                    <th class="px-6 py-3 text-left text-[10px] font-mono uppercase text-gray-500">
+                                        Description</th>
+                                    <th class="px-6 py-3 text-left text-[10px] font-mono uppercase text-gray-500">
+                                        Default
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/10">
+                                <tr>
+                                    <td class="px-6 py-4 font-mono text-xs text-white">OPENAI_API_KEY</td>
+                                    <td class="px-6 py-4 text-xs text-gray-400">Core key for AI data parsing.</td>
+                                    <td class="px-6 py-4 text-[10px] text-gray-600">Required</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 font-mono text-xs text-white">TWILIO_SID</td>
+                                    <td class="px-6 py-4 text-xs text-gray-400">Required for SMS/WhatsApp alerts.</td>
+                                    <td class="px-6 py-4 text-[10px] text-gray-600">Optional</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 font-mono text-xs text-white">REDIS_URL</td>
+                                    <td class="px-6 py-4 text-xs text-gray-400">Connection for automated schedules.</td>
+                                    <td class="px-6 py-4 text-[10px] text-gray-600">redis://localhost</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <hr class="border-white/10 my-12" />
+
+                <!-- AI Extraction -->
+                <section id="ai-extraction" class="mb-20 scroll-mt-24">
+                    <h2 class="text-2xl font-mono font-bold text-white mb-6">AI Extraction</h2>
+                    <p class="text-gray-400 font-sans leading-relaxed mb-6">
+                        ScrapeAgent uses a "Describe & Extract" workflow. Instead of CSS selectors, you provide a query
+                        like <code
+                            class="bg-white/5 px-1.5 py-0.5 rounded text-white font-mono text-sm">"Extract the latest 3 blog post titles and their dates"</code>.
+                    </p>
+                    <div class="my-8 p-5 border border-white/10 rounded-lg bg-surface-dark flex gap-4 items-start">
+                        <span class="material-symbols-outlined text-gray-500 text-xl shrink-0 mt-0.5">info</span>
+                        <div>
+                            <h4 class="text-white font-mono font-bold text-sm mb-1 mt-0">Intelligent mapping</h4>
+                            <p class="text-gray-400 text-sm m-0">The agent analyzes the DOM structure, identifies the
+                                relevant data nodes, and transforms them into your requested structured format (JSON or
+                                Markdown).</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Scheduling -->
+                <section id="scheduling" class="mb-20 scroll-mt-24">
+                    <h2 class="text-2xl font-mono font-bold text-white mb-6">Scheduling</h2>
+                    <p class="text-gray-400 mb-6">Automate your data collection with precision-timed jobs.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-6 border border-white/10 rounded-xl bg-white/5">
+                            <h4 class="text-white font-mono font-bold text-xs mb-3 uppercase tracking-tighter">One-time
+                                Delay</h4>
+                            <p class="text-xs text-gray-500 leading-relaxed">Include <code>interval_minutes</code> in
+                                your scrape request to schedule a single task for the future.</p>
+                        </div>
+                        <div class="p-6 border border-white/10 rounded-xl bg-white/5">
+                            <h4 class="text-white font-mono font-bold text-xs mb-3 uppercase tracking-tighter">Recurring
+                                Tasks</h4>
+                            <p class="text-xs text-gray-500 leading-relaxed">Use the <code>/api/schedule/create</code>
+                                endpoint to set up jobs that run indefinitely every X minutes.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SMS Alerts -->
+                <section id="alerts" class="mb-20 scroll-mt-24">
+                    <h2 class="text-2xl font-mono font-bold text-white mb-6">SMS Alerts</h2>
+                    <p class="text-gray-400 mb-6">Get instantly notified when your data is ready via Twilio.</p>
+                    <pre class="font-mono text-xs text-gray-300"><code>{
+  <span class="text-code-key">"target_phone_number"</span>: <span class="text-white">"+1234567890"</span>,
+  <span class="text-code-key">"delivery_method"</span>: <span class="text-white">"sms"</span> <span class="text-gray-600">// or "whatsapp"</span>
+}</code></pre>
+                </section>
+
+                <hr class="border-white/10 my-12" />
+
+                <!-- API Reference -->
+                <section id="endpoints" class="mb-20 scroll-mt-24">
+                    <h2 class="text-2xl font-mono font-bold text-white mb-6">Endpoints</h2>
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-xl border border-white/10 bg-white/5">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span
+                                    class="px-2 py-0.5 rounded bg-green-500/10 text-green-500 text-[10px] font-mono font-bold border border-green-500/20">POST</span>
+                                <span class="font-mono text-sm text-white">/api/scrape</span>
+                            </div>
+                            <p class="text-xs text-gray-500">Execute a scrape or schedule a single run.</p>
+                        </div>
+                        <div class="p-4 rounded-xl border border-white/10 bg-white/5">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span
+                                    class="px-2 py-0.5 rounded bg-green-500/10 text-green-500 text-[10px] font-mono font-bold border border-green-500/20">POST</span>
+                                <span class="font-mono text-sm text-white">/api/schedule/create</span>
+                            </div>
+                            <p class="text-xs text-gray-500">Create a recurring automated task.</p>
+                        </div>
+                        <div class="p-4 rounded-xl border border-white/10 bg-white/5">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span
+                                    class="px-2 py-0.5 rounded bg-blue-500/10 text-blue-500 text-[10px] font-mono font-bold border border-blue-500/20">GET</span>
+                                <span class="font-mono text-sm text-white">/api/history</span>
+                            </div>
+                            <p class="text-xs text-gray-500">Retrieve paginated history items.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Request Schema -->
+                <section id="requests" class="mb-20 scroll-mt-24">
+                    <h2 class="text-2xl font-mono font-bold text-white mb-6">Request Schema</h2>
+                    <div class="my-8 rounded-lg overflow-hidden border border-white/10 bg-surface-dark">
+                        <div class="flex items-center justify-between px-4 py-2 border-b border-white/10 bg-black/50">
+                            <span class="font-mono text-xs text-gray-500">ScrapeRequest JSON</span>
+                        </div>
+                        <div class="p-4 overflow-x-auto">
+                            <pre class="font-mono text-sm leading-relaxed m-0 text-gray-300"><code>{
+  <span class="text-code-key">"url"</span>: <span class="text-white">"string"</span>,
+  <span class="text-code-key">"query"</span>: <span class="text-white">"string"</span>,
+  <span class="text-code-key">"output_format"</span>: <span class="text-white">"json"</span>, <span class="text-gray-600">// "json" | "markdown"</span>
+  <span class="text-code-key">"interval_minutes"</span>: <span class="text-white">0</span>,
+  <span class="text-code-key">"target_phone_number"</span>: <span class="text-white">"string"</span>,
+  <span class="text-code-key">"delivery_method"</span>: <span class="text-white">"sms"</span>
+}</code></pre>
+                        </div>
+                    </div>
+                </section>
+
+                <hr class="border-white/10 my-12" />
+
+                <!-- Deployment (Render) -->
+                <section id="deploy-render" class="mb-20 scroll-mt-24">
+                    <h2 class="text-2xl font-mono font-bold text-white mb-6">Backend (Render)</h2>
+                    <ul class="space-y-4 text-sm text-gray-400 list-disc pl-6">
+                        <li>Create a <span class="text-white">Web Service</span> on Render.</li>
+                        <li>Build Command: <code class="text-white">pip install -r requirements.txt && playwright install
+                                chromium</code></li>
+                        <li>Start Command: <code class="text-white">uvicorn main:app --host 0.0.0.0 --port $PORT</code>
+                        </li>
+                    </ul>
+                </section>
+
+                <!-- Deployment (Vercel) -->
+                <section id="deploy-vercel" class="mb-20 scroll-mt-24">
+                    <h2 class="text-2xl font-mono font-bold text-white mb-6">Frontend (Vercel)</h2>
+                    <p class="text-gray-400 mb-6">Deploy the `frontend/` directory as a <span class="text-white">Static
+                            Site</span>. Ensure <code>API_BASE</code> is updated to your production Render URL.</p>
+                </section>
+
+                <!-- Next Page Link -->
+                <div class="flex justify-between items-center pt-12 border-t border-white/10">
+                    <div></div>
+                    <a class="group flex flex-col items-end text-right border border-white/10 rounded-lg p-5 hover:border-white/30 hover:bg-white/5 transition-all w-48"
+                        href="dashboard">
+                        <span
+                            class="font-mono text-[10px] text-gray-500 mb-1 uppercase tracking-widest">Dashboard</span>
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono font-bold text-white text-sm group-hover:text-white">Go to App</span>
+                            <span
+                                class="material-symbols-outlined text-white text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast for copying -->
+    <div id="copy-toast"
+        class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-white text-black text-[10px] font-mono font-bold px-4 py-2 rounded-full opacity-0 shadow-2xl transition-all duration-300 pointer-events-none z-[100]">
+        COPIED TO CLIPBOARD
+    </div>
+
+    <script>
+        // --- Sidebar Active States (ScrollSpy) ---
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const mainContent = document.getElementById('main-content');
+
+        const observerOptions = {
+            root: mainContent,
+            rootMargin: '-10% 0px -80% 0px',
+            threshold: 0
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    navLinks.forEach(link => {
+                        link.classList.remove('active');
+                        if (link.getAttribute('href').slice(1) === entry.target.id) {
+                            link.classList.add('active');
+                        }
+                    });
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => observer.observe(section));
+
+        // --- Copy to Clipboard ---
+        document.querySelectorAll('.copy-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const code = btn.getAttribute('data-code');
+                navigator.clipboard.writeText(code).then(() => {
+                    const toast = document.getElementById('copy-toast');
+                    toast.style.opacity = '1';
+                    toast.style.transform = 'translate(-50%, -20px)';
+                    setTimeout(() => {
+                        toast.style.opacity = '0';
+                        toast.style.transform = 'translate(-50%, 0)';
+                    }, 2000);
+                });
+            });
+        });
+
+        // --- Smooth Sidebar Navigation ---
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const id = link.getAttribute('href').slice(1);
+                const section = document.getElementById(id);
+                if (section) {
+                    const topOffset = section.offsetTop;
+                    mainContent.scrollTo({
+                        top: topOffset - 20,
+                        behavior: 'smooth'
+                    });
+
+                    // Update URL without jumping
+                    history.pushState(null, null, `#${id}`);
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
