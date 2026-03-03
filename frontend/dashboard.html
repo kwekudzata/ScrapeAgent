@@ -125,9 +125,9 @@
       </div>
     </div>
     <div class="absolute top-4 md:top-6 right-4 md:right-6 flex gap-3 pointer-events-none">
-      <button
+      <button id="theme-toggle"
         class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-light dark:bg-surface-dark border border-gray-200 dark:border-border-dark text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors pointer-events-auto shadow-sm">
-        <span class="material-icons-outlined text-lg">dark_mode</span>
+        <span id="theme-toggle-icon" class="material-icons-outlined text-lg">dark_mode</span>
       </button>
       <button id="btn-download-result"
         class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-light dark:bg-surface-dark border border-gray-200 dark:border-border-dark text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors pointer-events-auto shadow-sm">
@@ -801,6 +801,31 @@
         }, 1000);
       }
     }
+
+    // --- Theme Toggle ---
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-toggle-icon');
+    const htmlElement = document.documentElement;
+
+    function applyTheme(theme) {
+      if (theme === 'dark') {
+        htmlElement.classList.add('dark');
+        themeIcon.textContent = 'light_mode';
+      } else {
+        htmlElement.classList.remove('dark');
+        themeIcon.textContent = 'dark_mode';
+      }
+      localStorage.setItem('theme', theme);
+    }
+
+    // Initialize theme
+    const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    applyTheme(savedTheme);
+
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = htmlElement.classList.contains('dark') ? 'light' : 'dark';
+      applyTheme(currentTheme);
+    });
 
     // Init
     loadHistory();
