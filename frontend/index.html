@@ -111,7 +111,8 @@
             <div class="flex items-center gap-8">
                 <a class="font-mono text-sm text-gray-400 hover:text-white transition-colors" href="#">docs</a>
                 <a class="font-mono text-sm text-gray-400 hover:text-white transition-colors" href="#">pricing</a>
-                <a class="font-mono text-sm text-gray-400 hover:text-white transition-colors" href="#">sign in</a>
+                <a class="font-mono text-sm text-gray-100 hover:text-white transition-colors border-l border-white/10 pl-8"
+                    href="dashboard.html">dashboard</a>
             </div>
         </div>
     </nav>
@@ -151,10 +152,10 @@
             scrape any site with precision.
         </h1>
         <div class="flex flex-col sm:flex-row items-center gap-4 mb-20">
-            <button
-                class="h-12 px-8 rounded-full bg-white text-black font-medium text-sm hover:scale-105 transition-transform duration-200">
+            <a href="dashboard.html"
+                class="h-12 px-8 rounded-full bg-white text-black font-medium text-sm hover:scale-105 transition-transform duration-200 flex items-center justify-center">
                 get started now
-            </button>
+            </a>
             <button
                 class="h-12 px-8 rounded-full border border-white/20 hover:border-white text-white font-mono text-sm flex items-center gap-2 transition-colors duration-200 group">
                 <span class="material-symbols-outlined text-lg group-hover:rotate-12 transition-transform">code</span>
@@ -172,15 +173,20 @@
                     <div class="w-2.5 h-2.5 rounded-full bg-green-500/90"></div>
                 </div>
                 <div class="p-8 md:p-12 flex flex-col items-center justify-center min-h-[300px] bg-black/40">
-                    <div class="w-full max-w-xl relative">
+                    <a href="dashboard.html" class="w-full relative group/input cursor-pointer">
                         <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-                            <span class="material-symbols-outlined text-gray-500">link</span>
+                            <span
+                                class="material-symbols-outlined text-gray-500 group-hover/input:text-white transition-colors">link</span>
                         </div>
                         <input
-                            class="w-full bg-black border border-white/10 text-gray-300 font-mono text-sm rounded-full py-4 pl-12 pr-4 focus:ring-0 focus:border-white/30 placeholder-gray-600 transition-all pointer-events-none"
-                            disabled="" placeholder="https://example.com/product" type="text"
-                            value="https://example.com/products" />
-                    </div>
+                            class="w-full bg-black border border-white/10 text-gray-300 font-mono text-sm rounded-full py-4 pl-12 pr-4 focus:ring-0 focus:border-white/30 placeholder-gray-600 transition-all cursor-pointer group-hover/input:border-white/40"
+                            placeholder="https://example.com" readonly type="text" value="https://example.com" />
+                        <div class="absolute inset-y-0 right-2 flex items-center">
+                            <div
+                                class="bg-white text-black text-[10px] font-mono px-3 py-1.5 rounded-full opacity-0 group-hover/input:opacity-100 transition-opacity">
+                                LAUNCH DASHBOARD</div>
+                        </div>
+                    </a>
                     <div class="flex flex-wrap justify-center gap-3 mt-6 opacity-60">
                         <div
                             class="h-8 px-4 rounded-full bg-white/5 border border-white/10 flex items-center gap-2 text-xs font-mono text-gray-400">
@@ -298,11 +304,10 @@ python main.py</pre>
                 <input
                     class="bg-transparent border-none focus:ring-0 text-white px-6 py-4 flex-1 rounded-full outline-none placeholder-gray-600 font-sans"
                     placeholder="Enter your work email" type="email">
-                <button
-                    class="bg-white text-black px-8 py-4 rounded-xl sm:rounded-full font-bold hover:bg-gray-200 transition-all shadow-md text-sm"
-                    type="submit">
+                <a href="dashboard.html"
+                    class="bg-white text-black px-8 py-4 rounded-xl sm:rounded-full font-bold hover:bg-gray-200 transition-all shadow-md text-sm flex items-center justify-center">
                     Get Access
-                </button>
+                </a>
             </form>
             <p class="mt-6 text-xs text-gray-600 font-mono">No credit card required. 1,000 free credits on sign-up.</p>
         </div>
