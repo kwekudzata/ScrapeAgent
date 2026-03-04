@@ -28,7 +28,7 @@ class Settings:
     PLAYWRIGHT_TIMEOUT: int = int(os.getenv("PLAYWRIGHT_TIMEOUT", "30000"))  # ms
     USER_AGENT: str = os.getenv(
         "USER_AGENT",
-        "WebScrapingAgent/1.0 (+https://github.com/example/agent)"
+        "WebScrapingAgent/1.0 (+https://github.com/kwekudzata/ScrapeAgent)"
     )
 
     # Twilio SMS

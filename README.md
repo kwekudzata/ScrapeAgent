@@ -66,7 +66,7 @@ ScrapeAgent/
 ### 1. Clone / Navigate to the project
 
 ```bash
-cd "c:\Users\obuba\Documents\All Projects\AI AGENT"
+cd "https://github.com/kwekudzata/ScrapeAgent"
 ```
 
 ### 2. Set up environment variables
