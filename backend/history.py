@@ -41,7 +41,7 @@ class HistoryManager:
     def add(self, response: ScrapeResponse) -> None:
         """Add a completed scrape to history."""
         data = self._read()
-        data.insert(0, response.model_dump())  # Newest first
+        data.insert(0, response.model_dump(mode="json"))  # Newest first
         # Keep max 500 entries
         if len(data) > 500:
             data = data[:500]
