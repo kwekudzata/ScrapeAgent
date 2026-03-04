@@ -188,12 +188,16 @@
           class="w-full bg-surface-light dark:bg-black border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-gray-100 font-mono text-sm md:text-base rounded-full py-4 pl-12 pr-6 focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:border-transparent outline-none transition-all shadow-sm placeholder-gray-500"
           placeholder="what should I extract?" type="text" />
       </div>
-      <div class="w-full flex flex-wrap justify-center gap-3">
+      <!-- SCRAPE BUTTON (full width) -->
+      <div class="w-full">
         <button id="btn-auto-mode"
-          class="bg-gradient-to-r from-gray-100 to-gray-200 dark:from-white dark:to-gray-200 hover:from-gray-200 hover:to-gray-300 text-black px-5 py-2.5 rounded-full font-medium text-sm flex items-center gap-2 transition-all shadow-sm hover:shadow hover:scale-[1.02]">
+          class="w-full bg-gradient-to-r from-gray-100 to-gray-200 dark:from-white dark:to-gray-200 hover:from-gray-200 hover:to-gray-300 text-black py-3 rounded-full font-semibold text-sm flex items-center justify-center gap-2 transition-all shadow-sm hover:shadow-md hover:scale-[1.01]">
           <span class="material-icons-outlined text-yellow-600 text-base">auto_awesome</span>
-          Scrape
+          Scrape Now
         </button>
+      </div>
+      <!-- FORMAT TOGGLES + RENDER JS (below scrape button) -->
+      <div class="w-full flex flex-wrap justify-center gap-3 -mt-4">
         <div id="format-toggles"
           class="flex items-center bg-surface-light dark:bg-surface-dark border border-gray-200 dark:border-border-dark rounded-full p-1">
           <button data-format="json"
@@ -210,6 +214,13 @@
         </button>
       </div>
       <div class="w-full flex flex-wrap justify-center gap-4 mt-2">
+        <button id="btn-ai-mode"
+          class="group flex items-center gap-2 bg-transparent hover:bg-surface-light dark:hover:bg-surface-dark px-3 py-1.5 rounded-full border border-dashed border-gray-300 dark:border-gray-700 hover:border-solid transition-all relative">
+          <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-gray-500 shrink-0"></span>
+          <span
+            class="material-icons-outlined text-gray-400 dark:text-gray-500 text-sm group-hover:text-orange-400">psychology</span>
+          <span id="ai-status-text" class="text-xs font-mono text-gray-500 dark:text-gray-400">AI: off</span>
+        </button>
         <button id="btn-sms"
           class="group flex items-center gap-2 bg-transparent hover:bg-surface-light dark:hover:bg-surface-dark px-3 py-1.5 rounded-full border border-dashed border-gray-300 dark:border-gray-700 hover:border-solid transition-all relative">
           <span
@@ -267,16 +278,42 @@
             <input type="number" id="maxRunsInput" min="1" placeholder="Ex: 5"
               class="hidden mt-2 w-full bg-white dark:bg-black border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-gray-100 font-mono text-sm rounded-lg py-2 px-3 focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition-all placeholder-gray-500" />
           </div>
-          <button id="btn-schedule-submit"
-            class="w-full py-2 bg-green-500 text-black rounded-lg text-sm font-bold shadow-sm hover:scale-[1.02] transition-transform">START
-            SCHEDULE</button>
+          <div class="flex gap-3">
+            <button id="btn-schedule-submit"
+              class="flex-1 py-2.5 bg-green-500 text-black rounded-lg text-sm font-bold shadow-sm hover:scale-[1.02] transition-transform flex items-center justify-center gap-2">
+              <span class="material-icons-outlined text-base">play_arrow</span>
+              START
+            </button>
+            <button id="btn-stop-all-schedules"
+              class="py-2.5 px-4 bg-red-500/10 border border-red-500/30 text-red-400 rounded-lg text-sm font-bold hover:bg-red-500/20 transition-colors flex items-center justify-center gap-2">
+              <span class="material-icons-outlined text-base">stop</span>
+              STOP ALL
+            </button>
+          </div>
         </div>
+      </div>
+
+      <!-- SCHEDULE ACTIVITY BAR (on main dashboard) -->
+      <div id="schedule-activity-bar" class="hidden w-full max-w-4xl mt-4">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="material-icons-outlined text-green-500 text-sm">schedule</span>
+            <h3 class="text-sm font-mono text-gray-600 dark:text-gray-400">Active Schedules</h3>
+          </div>
+          <button id="btn-stop-all-dash"
+            class="text-[10px] font-mono text-red-400 hover:text-red-300 transition-colors">Stop All</button>
+        </div>
+        <div id="dashboard-schedules-list" class="space-y-2"></div>
       </div>
 
       <!-- RESULTS CONTAINER (HIDDEN INITIALLY) -->
       <div id="results-container" class="hidden w-full max-w-4xl mt-6">
         <div class="flex items-center justify-between mb-2">
-          <h3 class="text-sm font-mono text-gray-600 dark:text-gray-400">Extraction Results</h3>
+          <div class="flex items-center gap-3">
+            <h3 class="text-sm font-mono text-gray-600 dark:text-gray-400">Extraction Results</h3>
+            <span id="result-model-badge"
+              class="hidden text-[10px] font-mono px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-400 border border-orange-500/20"></span>
+          </div>
           <button id="btn-copy-result"
             class="text-gray-400 hover:text-black dark:hover:text-white transition-colors"><span
               class="material-icons-outlined text-sm">content_copy</span></button>
@@ -285,7 +322,6 @@
           class="bg-surface-light dark:bg-surface-dark border border-gray-200 dark:border-border-dark rounded-xl overflow-hidden shadow-lg h-[350px] md:h-[450px] flex">
           <div
             class="hidden md:flex w-12 border-r border-gray-200 dark:border-border-dark bg-gray-50 dark:bg-[#0a0a0a] flex-col items-center py-4 gap-4">
-            <!-- Code block line numbers decorative -->
             <div class="text-[10px] font-mono text-gray-400 dark:text-gray-600 space-y-1">
               <p>1</p>
               <p>2</p>
@@ -300,15 +336,47 @@
         </div>
       </div>
 
+      <!-- CHAT PANEL -->
+      <div id="chat-panel" class="hidden w-full max-w-4xl mt-4">
+        <div
+          class="bg-surface-light dark:bg-surface-dark border border-gray-200 dark:border-border-dark rounded-xl overflow-hidden shadow-lg">
+          <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-border-dark">
+            <div class="flex items-center gap-2">
+              <span class="material-icons-outlined text-orange-400 text-sm">psychology</span>
+              <h4 class="text-xs font-mono text-gray-400">Ask the AI about your results</h4>
+            </div>
+            <button id="btn-close-chat" class="text-gray-500 hover:text-white transition-colors">
+              <span class="material-icons-outlined text-sm">close</span>
+            </button>
+          </div>
+          <div id="chat-messages" class="p-4 max-h-48 overflow-y-auto space-y-3">
+            <div class="text-xs font-mono text-gray-500 text-center">Ask a follow-up question about the scraped data...
+            </div>
+          </div>
+          <div class="flex items-center gap-2 px-4 py-3 border-t border-gray-200 dark:border-border-dark">
+            <input id="chat-input" type="text"
+              class="flex-1 bg-white dark:bg-black border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-gray-100 font-mono text-sm rounded-full py-2.5 px-4 focus:ring-2 focus:ring-orange-500/30 focus:border-transparent outline-none transition-all placeholder-gray-500"
+              placeholder="ask about your data..." />
+            <button id="btn-send-chat"
+              class="w-10 h-10 rounded-full bg-orange-500 text-black flex items-center justify-center hover:scale-105 transition-transform shrink-0">
+              <span class="material-icons-outlined text-sm">send</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
     </div>
     <div
       class="fixed bottom-24 md:bottom-6 right-4 md:right-6 flex flex-col gap-2 z-50 pointer-events-none w-[calc(100%-2rem)] md:w-auto items-end">
       <div id="system-status-panel"
-        class="bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 shadow-lg rounded-lg p-4 flex items-center gap-3 w-full md:w-80 transform transition-all translate-y-0 opacity-100 animate-[pulse-slow_4s_ease-in-out_infinite] pointer-events-auto">
-        <div id="system-status-dot" class="w-2 h-2 rounded-full bg-green-500"></div>
-        <div class="flex-1">
-          <p class="text-xs font-mono text-gray-500 dark:text-gray-400 uppercase mb-0.5">System</p>
-          <p id="system-status-text" class="text-sm text-gray-800 dark:text-gray-200">Ready to scrape. Paste a valid URL
+        class="bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 shadow-lg rounded-lg p-4 flex items-center gap-3 w-full md:w-80 transform transition-all duration-500 translate-y-0 opacity-100 pointer-events-auto cursor-pointer"
+        onclick="expandStatusPanel()">
+        <div id="system-status-dot" class="w-2 h-2 rounded-full bg-green-500 shrink-0"></div>
+        <div class="flex-1 overflow-hidden">
+          <p id="system-status-label" class="text-xs font-mono text-gray-500 dark:text-gray-400 uppercase mb-0.5">System
+          </p>
+          <p id="system-status-text" class="text-sm text-gray-800 dark:text-gray-200 transition-all duration-300">Ready
+            to scrape. Paste a valid URL
             to begin.</p>
         </div>
       </div>
@@ -360,10 +428,12 @@
     let pollingInterval = null;
     let activeScheduleId = null;
     let activeCountdownIntervalId = null;
+    let lastScrapedContext = null; // For chat context
 
     // --- State Variables ---
     let currentFormat = "json";
     let isRenderJs = false;
+    let isAiMode = false;
     let smsNumber = "";
     let deliveryMethod = "sms";
     let scheduleInterval = "";
@@ -375,15 +445,45 @@
     const sysDot = document.getElementById("system-status-dot");
 
     // --- System Status Updates ---
+    let statusCollapseTimer = null;
+    const statusPanel = document.getElementById("system-status-panel");
+    const statusLabel = document.getElementById("system-status-label");
+
     function setSystemStatus(message, loading = false) {
       sysText.textContent = message;
       if (loading) {
-        sysDot.className = "w-2 h-2 rounded-full bg-yellow-500 animate-pulse";
+        sysDot.className = "w-2 h-2 rounded-full bg-yellow-500 animate-pulse shrink-0";
       } else if (message.toLowerCase().includes("fail") || message.toLowerCase().includes("error")) {
-        sysDot.className = "w-2 h-2 rounded-full bg-red-500";
+        sysDot.className = "w-2 h-2 rounded-full bg-red-500 shrink-0";
       } else {
-        sysDot.className = "w-2 h-2 rounded-full bg-green-500";
+        sysDot.className = "w-2 h-2 rounded-full bg-green-500 shrink-0";
       }
+
+      // Expand panel
+      expandStatusPanel();
+
+      // Auto-collapse after 10 seconds (unless loading)
+      if (statusCollapseTimer) clearTimeout(statusCollapseTimer);
+      if (!loading) {
+        statusCollapseTimer = setTimeout(collapseStatusPanel, 10000);
+      }
+    }
+
+    function collapseStatusPanel() {
+      statusPanel.classList.remove("p-4", "md:w-80");
+      statusPanel.classList.add("py-2", "px-3", "md:w-auto");
+      sysText.classList.add("hidden");
+      statusLabel.classList.add("hidden");
+    }
+
+    function expandStatusPanel() {
+      statusPanel.classList.add("p-4", "md:w-80");
+      statusPanel.classList.remove("py-2", "px-3", "md:w-auto");
+      sysText.classList.remove("hidden");
+      statusLabel.classList.remove("hidden");
+      // Reset collapse timer
+      if (statusCollapseTimer) clearTimeout(statusCollapseTimer);
+      statusCollapseTimer = setTimeout(collapseStatusPanel, 10000);
     }
 
     // --- Format Toggles ---
@@ -409,6 +509,45 @@
         btnRenderJs.classList.remove("bg-purple-100", "dark:bg-purple-900", "border-purple-300", "dark:border-purple-700");
       }
     });
+
+    // --- AI Mode Toggle ---
+    const btnAiMode = document.getElementById("btn-ai-mode");
+    const aiDot = document.getElementById("ai-status-dot");
+    const aiText = document.getElementById("ai-status-text");
+
+    btnAiMode.addEventListener("click", () => {
+      isAiMode = !isAiMode;
+      if (isAiMode) {
+        btnAiMode.classList.add("bg-orange-50", "dark:bg-orange-900/20", "border-orange-300", "dark:border-orange-700", "border-solid");
+        btnAiMode.classList.remove("border-dashed");
+        aiText.textContent = "AI: on";
+        aiText.classList.add("text-orange-400");
+        checkOllamaStatus();
+      } else {
+        btnAiMode.classList.remove("bg-orange-50", "dark:bg-orange-900/20", "border-orange-300", "dark:border-orange-700", "border-solid");
+        btnAiMode.classList.add("border-dashed");
+        aiText.textContent = "AI: off";
+        aiText.classList.remove("text-orange-400");
+        aiDot.className = "w-2 h-2 rounded-full bg-gray-500 shrink-0";
+      }
+    });
+
+    async function checkOllamaStatus() {
+      try {
+        const res = await fetch(`${API_BASE}/api/ollama/status`);
+        const data = await res.json();
+        if (data.connected) {
+          aiDot.className = "w-2 h-2 rounded-full bg-green-500 shrink-0";
+          setSystemStatus(`AI connected: ${data.active_model}`);
+        } else {
+          aiDot.className = "w-2 h-2 rounded-full bg-red-500 shrink-0";
+          setSystemStatus("AI offline — will use rule-based extraction");
+        }
+      } catch {
+        aiDot.className = "w-2 h-2 rounded-full bg-red-500 shrink-0";
+        setSystemStatus("AI offline — will use rule-based extraction");
+      }
+    }
 
     // --- Popups Toggles ---
     const smsPopup = document.getElementById("sms-popup");
@@ -460,13 +599,17 @@
         document.getElementById("sms-status-text").textContent = "alerts: on";
       }
 
-      setSystemStatus("Scraping started. Please wait...", true);
+      // Choose endpoint based on AI mode
+      const endpoint = isAiMode ? `/api/scrape/intelligent` : `/api/scrape`;
+      if (isAiMode) payload.use_llm = true;
+
+      setSystemStatus(isAiMode ? "AI scraping started. This may take longer..." : "Scraping started. Please wait...", true);
       const btnAuthMode = document.getElementById("btn-auto-mode");
       btnAuthMode.style.pointerEvents = "none";
       btnAuthMode.style.opacity = "0.7";
 
       try {
-        const res = await fetch(`${API_BASE}/api/scrape`, {
+        const res = await fetch(`${API_BASE}${endpoint}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
@@ -475,8 +618,25 @@
         if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
 
         displayResult(data);
-        await loadHistory();
-        setSystemStatus("Extraction successful.");
+
+        // Save context for chat
+        if (data.formatted_result) lastScrapedContext = data.formatted_result;
+
+        // Show model badge + chat panel if AI was used
+        const badge = document.getElementById("result-model-badge");
+        if (data.llm_used && data.model_used) {
+          badge.textContent = `⚡ ${data.model_used}`;
+          badge.classList.remove("hidden");
+          document.getElementById("chat-panel").classList.remove("hidden");
+        } else if (isAiMode) {
+          badge.textContent = "rule-based (AI fallback)";
+          badge.classList.remove("hidden");
+        } else {
+          badge.classList.add("hidden");
+        }
+
+        if (!isAiMode) await loadHistory();
+        setSystemStatus(data.llm_used ? `AI extraction complete (${data.model_used})` : "Extraction successful.");
       } catch (err) {
         setSystemStatus(err.message || "Scrape failed");
       } finally {
@@ -487,6 +647,8 @@
 
     // --- Scheduling Logic ---
     document.getElementById('btn-schedule-submit').addEventListener('click', createScheduledTask);
+    document.getElementById('btn-stop-all-schedules').addEventListener('click', stopAllSchedules);
+    document.getElementById('btn-stop-all-dash').addEventListener('click', stopAllSchedules);
     const maxRunsInput = document.getElementById('maxRunsInput');
 
     document.querySelectorAll('input[name="stopCondition"]').forEach(rad => {
@@ -524,6 +686,9 @@
         payload.delivery_method = deliveryMethod;
       }
 
+      // Pass AI mode state to scheduler
+      if (isAiMode) payload.use_llm = true;
+
       payload.interval_minutes = parseInt(document.querySelector('input[name="scheduleInterval"]:checked').value);
       const stopCondition = document.querySelector('input[name="stopCondition"]:checked').value;
       if (stopCondition === 'max_runs') {
@@ -531,10 +696,11 @@
       }
 
       const sBtn = document.getElementById('btn-schedule-submit');
-      sBtn.textContent = 'Scheduling...';
+      sBtn.innerHTML = '<span class="material-icons-outlined text-base animate-spin">sync</span> Starting...';
       sBtn.disabled = true;
 
       try {
+        // 1. Create the schedule on the backend
         const res = await fetch(`${API_BASE}/api/schedule/create`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -546,17 +712,35 @@
           throw new Error(data.detail || 'Failed to schedule task');
         }
 
-        setSystemStatus("Task scheduled successfully!");
+        // 2. Immediately run the first scrape so user sees results right away
+        setSystemStatus("Schedule created! Running first scrape now...", true);
+        await submitScrape();
+
+        setSystemStatus(`Scheduled every ${payload.interval_minutes}m — next run countdown started.`);
         document.getElementById("interval-status-text").textContent = `schedule: ${payload.interval_minutes}m`;
         schedulePopup.classList.add("hidden");
 
         loadActiveSchedules();
+        loadDashboardSchedules();
         startPolling();
       } catch (err) {
         setSystemStatus('Schedule Failed: ' + err.message);
       } finally {
-        sBtn.textContent = 'START SCHEDULE';
+        sBtn.innerHTML = '<span class="material-icons-outlined text-base">play_arrow</span> START';
         sBtn.disabled = false;
+      }
+    }
+
+    async function stopAllSchedules() {
+      if (!confirm('Stop all active schedules?')) return;
+      try {
+        await fetch(`${API_BASE}/api/schedule/stop/all`, { method: 'POST' });
+        setSystemStatus('All schedules stopped.');
+        document.getElementById('interval-status-text').textContent = 'schedule: off';
+        loadActiveSchedules();
+        loadDashboardSchedules();
+      } catch (err) {
+        setSystemStatus('Failed to stop schedules: ' + err.message);
       }
     }
 
@@ -582,24 +766,73 @@
       list.innerHTML = schedules.map(s => `
           <div class="px-3 py-2 text-xs font-mono text-gray-400 border border-gray-200 dark:border-gray-800 rounded mb-2 w-full flex flex-col gap-1">
              <div class="flex justify-between items-center text-white">
-                <span class="truncate pr-2">${escapeHtml(s.target_url)}</span>
+                <span class="truncate pr-2">${escapeHtml(s.url || s.target_url || '')}</span>
                 <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse shrink-0"></span>
              </div>
              <div class="text-[10px] text-gray-500 flex justify-between">
-                <span>Next: <span class="schedule-countdown font-bold text-green-500" data-next="${s.next_run_time}">Loading...</span></span>
+                <span>Next: <span class="schedule-countdown font-bold text-green-500" data-next="${s.next_run || s.next_run_time || ''}">Loading...</span></span>
                 <button onclick="stopSchedule('${s.id}')" class="text-red-400 hover:text-red-300 transition text-[10px]">stop</button>
              </div>
           </div>
       `).join('');
     }
 
+    // --- Dashboard Schedule Activity Bar ---
+    async function loadDashboardSchedules() {
+      try {
+        const res = await fetch(`${API_BASE}/api/schedule/list`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const schedules = data.active_schedules || [];
+        const bar = document.getElementById('schedule-activity-bar');
+        const list = document.getElementById('dashboard-schedules-list');
+
+        if (schedules.length === 0) {
+          bar.classList.add('hidden');
+          document.getElementById('interval-status-text').textContent = 'schedule: off';
+          return;
+        }
+
+        bar.classList.remove('hidden');
+
+        list.innerHTML = schedules.map(s => {
+          let host = s.url || '';
+          try { host = new URL(s.url).hostname; } catch { }
+          return `
+            <div class="bg-surface-light dark:bg-surface-dark border border-gray-200 dark:border-border-dark rounded-xl p-3 flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse shrink-0"></span>
+                  <span class="text-sm font-mono text-gray-800 dark:text-gray-200 truncate">${escapeHtml(host)}</span>
+                </div>
+                <button onclick="stopSchedule('${s.id}')"
+                  class="shrink-0 px-3 py-1 bg-red-500/10 border border-red-500/30 text-red-400 rounded-full text-[10px] font-bold hover:bg-red-500/20 transition-colors flex items-center gap-1">
+                  <span class="material-icons-outlined" style="font-size:12px">stop</span> Stop
+                </button>
+              </div>
+              <div class="flex items-center justify-between text-[11px] font-mono">
+                <span class="text-gray-500">every ${s.interval}m · ${s.runs_completed} runs</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="material-icons-outlined text-green-500" style="font-size:14px">timer</span>
+                  <span class="dash-countdown font-bold text-green-400" data-next="${s.next_run || s.next_run_time || ''}">--:--</span>
+                </div>
+              </div>
+              <div class="text-[10px] font-mono text-gray-500 truncate">Query: ${escapeHtml(s.query || s.task || '')}</div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error('Failed to load dashboard schedules', err);
+      }
+    }
+
     async function stopSchedule(id) {
-      if (!confirm('Stop this scheduled task?')) return;
       try {
         const res = await fetch(`${API_BASE}/api/schedule/stop/${id}`, { method: 'POST' });
         if (res.ok) {
-          showToast('Schedule stopped', 'ok');
+          setSystemStatus('Schedule stopped.');
           loadActiveSchedules();
+          loadDashboardSchedules();
         }
       } catch (err) {
         console.error(err);
@@ -776,29 +1009,41 @@
 
     function startPolling() {
       if (!pollingInterval) {
-        pollingInterval = setInterval(loadActiveSchedules, 10000);
+        pollingInterval = setInterval(() => {
+          loadActiveSchedules();
+          loadDashboardSchedules();
+        }, 10000);
       }
       if (!activeCountdownIntervalId) {
         activeCountdownIntervalId = setInterval(() => {
-          const els = document.querySelectorAll('.schedule-countdown');
-          const now = new Date();
-          els.forEach(el => {
-            let nextRunStr = el.dataset.next;
-            if (!nextRunStr.endsWith('Z')) nextRunStr += 'Z';
-            const nextDate = new Date(nextRunStr);
-            let diff = nextDate - now;
-
-            if (diff <= 0) {
-              el.textContent = "Running now...";
-              el.classList.add("animate-pulse", "text-yellow-400");
-            } else {
-              el.classList.remove("animate-pulse", "text-yellow-400");
-              const m = Math.floor(diff / 60000);
-              const s = Math.floor((diff % 60000) / 1000);
-              el.textContent = `${m}m ${s}s`;
-            }
+          // Update sidebar countdowns
+          document.querySelectorAll('.schedule-countdown').forEach(el => {
+            updateCountdownEl(el);
+          });
+          // Update dashboard countdowns
+          document.querySelectorAll('.dash-countdown').forEach(el => {
+            updateCountdownEl(el);
           });
         }, 1000);
+      }
+    }
+
+    function updateCountdownEl(el) {
+      let nextRunStr = el.dataset.next;
+      if (!nextRunStr) return;
+      if (!nextRunStr.endsWith('Z')) nextRunStr += 'Z';
+      const nextDate = new Date(nextRunStr);
+      let diff = nextDate - new Date();
+
+      if (diff <= 0) {
+        el.textContent = "Running now...";
+        el.classList.add("animate-pulse", "text-yellow-400");
+        el.classList.remove("text-green-400", "text-green-500");
+      } else {
+        el.classList.remove("animate-pulse", "text-yellow-400");
+        const m = Math.floor(diff / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        el.textContent = `${m}m ${s.toString().padStart(2, '0')}s`;
       }
     }
 
@@ -827,9 +1072,47 @@
       applyTheme(currentTheme);
     });
 
+    // --- Chat Logic ---
+    const chatInput = document.getElementById("chat-input");
+    const chatMessages = document.getElementById("chat-messages");
+
+    document.getElementById("btn-send-chat").addEventListener("click", sendChat);
+    chatInput.addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
+
+    document.getElementById("btn-close-chat").addEventListener("click", () => {
+      document.getElementById("chat-panel").classList.add("hidden");
+    });
+
+    async function sendChat() {
+      const msg = chatInput.value.trim();
+      if (!msg) return;
+
+      // Add user bubble
+      chatMessages.innerHTML += `<div class="flex justify-end"><div class="bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-xs font-mono px-3 py-2 rounded-xl max-w-[80%]">${escapeHtml(msg)}</div></div>`;
+      chatInput.value = "";
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: msg, context: lastScrapedContext })
+        });
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.detail || "Chat failed");
+
+        chatMessages.innerHTML += `<div class="flex justify-start"><div class="bg-orange-500/10 border border-orange-500/20 text-orange-200 text-xs font-mono px-3 py-2 rounded-xl max-w-[80%]">${escapeHtml(data.reply)}</div></div>`;
+      } catch (err) {
+        chatMessages.innerHTML += `<div class="flex justify-start"><div class="bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-mono px-3 py-2 rounded-xl max-w-[80%]">${escapeHtml(err.message)}</div></div>`;
+      }
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
     // Init
     loadHistory();
     loadActiveSchedules();
+    loadDashboardSchedules();
     startPolling();
   </script>
 

@@ -83,6 +83,7 @@ class ScheduleRequest(BaseModel):
     render_js: bool = False
     target_phone_number: Optional[str] = None
     delivery_method: str = "sms"
+    use_llm: bool = False
     
     # Scheduling fields
     interval_minutes: int
@@ -96,6 +97,7 @@ class ScheduleStatus(BaseModel):
     task: str
     interval: int
     status: str  # "active", "paused", "stopped", "completed"
+    use_llm: bool = False
     next_run: datetime
     runs_completed: int
     max_runs: Optional[int]
@@ -113,7 +115,37 @@ class ScheduleStatus(BaseModel):
 class ScheduleSummary(BaseModel):
     id: str
     url: str
+    query: str = ""
     interval: int
     next_run: datetime
     runs_completed: int
     status: str
+
+
+# ── LLM / Ollama Models ────────────────────────────────────────────────────
+
+
+class IntelligentScrapeRequest(BaseModel):
+    """Request for LLM-enhanced scraping."""
+
+    url: str = Field(..., description="Target URL to scrape")
+    query: str = Field(..., description="What information to extract")
+    output_format: OutputFormat = Field(default=OutputFormat.JSON)
+    render_js: bool = Field(default=False)
+    use_llm: bool = Field(default=True, description="Whether to use LLM for extraction")
+    target_phone_number: Optional[str] = Field(default=None, description="Phone number for SMS/WhatsApp alerts")
+    delivery_method: str = Field(default="sms", description="sms or whatsapp")
+
+
+class ChatRequest(BaseModel):
+    """Chat with the LLM about scraped data."""
+
+    message: str = Field(..., description="User message")
+    context: Optional[str] = Field(default=None, description="Scraped content for context")
+
+
+class ChatResponse(BaseModel):
+    """Response from the LLM chat."""
+
+    reply: str
+    model_used: str

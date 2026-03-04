@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#3b82f6",
+                        "background-light": "#ffffff",
+                        "background-dark": "#0a0a0a",
+                        "surface-light": "#f3f4f6",
+                        "surface-dark": "#1a1a1a",
+                        "border-light": "#e5e7eb",
+                        "border-dark": "#333333",
+                    },
+                    fontFamily: {
+                        display: ["Geist Mono", "Fira Code", "monospace"],
+                        sans: ["Inter", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.5rem",
+                        'pill': '9999px',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'recording-ring': 'recordingRing 1.5s ease-in-out infinite',
+                        'spin-slow': 'spin 2s linear infinite',
+                    },
+                    keyframes: {
+                        glow: {
+                            '0%': { boxShadow: '0 0 10px rgba(59, 130, 246, 0.5), inset 0 0 10px rgba(59, 130, 246, 0.5)' },
+                            '100%': { boxShadow: '0 0 30px rgba(139, 92, 246, 0.8), inset 0 0 30px rgba(139, 92, 246, 0.8)' },
+                        },
+                        recordingRing: {
+                            '0%, 100%': { transform: 'scale(1)', opacity: '0.6' },
+                            '50%': { transform: 'scale(1.15)', opacity: '1' },
+                        }
+                    }
+                },
+            },
+        };
+    </script>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>ScrapeAgent Voice Control Dashboard</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fira+Code:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&display=swap" rel="stylesheet" />
+    <style type="text/tailwindcss">
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .font-mono {
+            font-family: 'Geist Mono', 'Fira Code', monospace;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        .bg-pattern {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        /* Visualizer bars */
+        .viz-bar {
+            transition: height 0.08s ease;
+        }
+        /* Toast */
+        .toast-enter { animation: toastIn 0.35s ease forwards; }
+        .toast-exit  { animation: toastOut 0.3s ease forwards; }
+        @keyframes toastIn  { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes toastOut { from { opacity:1; transform:translateY(0); } to { opacity:0; transform:translateY(-10px); } }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark text-gray-900 dark:text-gray-100 min-h-screen flex flex-col md:flex-row transition-colors duration-200 overflow-hidden bg-pattern relative">
+
+    <!-- Background icons -->
+    <div
+        class="absolute inset-0 z-0 pointer-events-none opacity-20 flex flex-wrap gap-12 p-12 overflow-hidden justify-center items-center text-gray-500">
+        <span class="material-symbols-outlined text-4xl">dns</span>
+        <span class="material-symbols-outlined text-5xl">bug_report</span>
+        <span class="material-symbols-outlined text-3xl">code</span>
+        <span class="material-symbols-outlined text-6xl">data_object</span>
+        <span class="material-symbols-outlined text-4xl">api</span>
+        <span class="material-symbols-outlined text-5xl">memory</span>
+        <span class="material-symbols-outlined text-4xl">travel_explore</span>
+        <span class="material-symbols-outlined text-3xl">terminal</span>
+        <span class="material-symbols-outlined text-6xl">database</span>
+        <span class="material-symbols-outlined text-4xl">webhook</span>
+        <span class="material-symbols-outlined text-5xl">dns</span>
+        <span class="material-symbols-outlined text-3xl">bug_report</span>
+        <span class="material-symbols-outlined text-4xl">code</span>
+        <span class="material-symbols-outlined text-5xl">data_object</span>
+        <span class="material-symbols-outlined text-4xl">api</span>
+    </div>
+
+    <!-- Header -->
+    <header class="absolute top-0 left-0 right-0 p-6 flex justify-between items-center z-20">
+        <div class="flex items-center gap-3">
+            <button id="homeBtn"
+                class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-200 dark:bg-white text-black hover:scale-105 transition-transform">
+                <span class="material-icons-outlined text-xl">dataset</span>
+            </button>
+            <span class="font-mono text-sm font-semibold tracking-wider">ScrapeAgent Pro</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <!-- Model selector -->
+            <div
+                class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-light dark:bg-surface-dark border border-gray-200 dark:border-border-dark shadow-sm">
+                <span class="material-symbols-outlined text-sm text-blue-400">tune</span>
+                <select id="modelSelect"
+                    class="bg-transparent text-xs font-mono text-gray-500 dark:text-gray-300 outline-none cursor-pointer appearance-none pr-4">
+                    <option value="base">base</option>
+                </select>
+            </div>
+            <!-- Dark mode -->
+            <button id="themeToggleBtn"
+                class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-light dark:bg-surface-dark border border-gray-200 dark:border-border-dark text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors">
+                <span class="material-icons-outlined text-lg">dark_mode</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="flex-1 relative flex flex-col items-center justify-center p-6 md:p-12 min-h-screen z-10">
+        <div class="w-full max-w-2xl flex flex-col items-center gap-10 z-10 mt-10">
+
+            <!-- Orb / Status circle -->
+            <div class="relative flex items-center justify-center w-64 h-64">
+                <!-- Outer glow ring -->
+                <div id="orbGlow"
+                    class="absolute inset-0 rounded-full border-[6px] border-transparent bg-gradient-to-tr from-blue-500 to-purple-500 [mask-image:linear-gradient(white,white)] [mask-clip:padding-box,border-box] animate-glow opacity-80 transition-all duration-500">
+                </div>
+                <!-- Inner dark circle -->
+                <div class="absolute inset-2 rounded-full border-4 border-gray-800 bg-black/50 backdrop-blur-sm z-0">
+                </div>
+                <!-- Visualizer bars (shown during recording) -->
+                <div id="visualizer"
+                    class="absolute inset-0 flex items-center justify-center gap-1 z-5 opacity-0 transition-opacity duration-300">
+                    <!-- 16 bars generated dynamically -->
+                </div>
+                <!-- Center icon/status -->
+                <div id="orbIcon" class="z-10 flex flex-col items-center gap-2">
+                    <svg class="text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.2)]" fill="none" height="80"
+                        viewBox="0 0 24 24" width="80" xmlns="http://www.w3.org/2000/svg">
+                        <path class="opacity-20"
+                            d="M12 2C8 2 4 5 4 9C4 13.5 7 18 12 22C17 18 20 13.5 20 9C20 5 16 2 12 2ZM12 4C14.5 4 17 6 17 9C17 12 15 15 12 18C9 15 7 12 7 9C7 6 9.5 4 12 4Z"
+                            stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="0.5">
+                        </path>
+                        <path d="M15.5 8.5C15.5 8.5 14 9.5 12 9.5C10 9.5 8.5 8.5 8.5 8.5" stroke="currentColor"
+                            stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path>
+                        <path d="M9 11.5L8 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                            stroke-width="1.5"></path>
+                        <path d="M15 11.5L16 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                            stroke-width="1.5"></path>
+                        <path d="M6 7L3 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                            stroke-width="1.5"></path>
+                        <path d="M18 7L21 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                            stroke-width="1.5"></path>
+                        <circle cx="9" cy="7" fill="currentColor" r="1.5"></circle>
+                        <circle cx="15" cy="7" fill="currentColor" r="1.5"></circle>
+                    </svg>
+                </div>
+                <!-- Processing spinner overlay -->
+                <div id="processingSpinner"
+                    class="absolute inset-0 flex items-center justify-center z-20 opacity-0 pointer-events-none transition-opacity duration-300">
+                    <div
+                        class="w-48 h-48 rounded-full border-4 border-transparent border-t-blue-400 border-r-purple-400 animate-spin-slow">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status text -->
+            <p id="statusText"
+                class="text-sm font-mono text-gray-400 tracking-wide text-center min-h-[1.5rem] transition-all duration-300">
+                Hey, how can I help?
+            </p>
+
+            <!-- Text input area (hidden by default, shown when keyboard mode is active) -->
+            <div id="textInputArea" class="w-full max-w-lg hidden">
+                <div class="relative">
+                    <input id="taskInput" type="text" placeholder="Describe your scraping task..."
+                        class="w-full bg-[#1c1c1e] border border-gray-700 rounded-2xl px-5 py-4 pr-14 text-sm text-gray-200 font-sans placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30 transition-all" />
+                    <button id="submitTextBtn"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl bg-blue-500 hover:bg-blue-600 flex items-center justify-center transition-colors">
+                        <span class="material-symbols-outlined text-white text-lg">send</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Transcription result (shown after voice transcription) -->
+            <div id="transcriptionResult" class="w-full max-w-lg hidden">
+                <div class="bg-[#1c1c1e] border border-gray-700 rounded-2xl px-5 py-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-mono text-gray-500 uppercase tracking-wider">Transcription</span>
+                        <div class="flex items-center gap-2">
+                            <span id="transcriptionMeta" class="text-xs font-mono text-gray-600"></span>
+                            <button id="editTranscriptionBtn"
+                                class="text-gray-500 hover:text-gray-300 transition-colors" title="Edit">
+                                <span class="material-symbols-outlined text-sm">edit</span>
+                            </button>
+                            <button id="clearTranscriptionBtn"
+                                class="text-gray-500 hover:text-red-400 transition-colors" title="Clear">
+                                <span class="material-symbols-outlined text-sm">close</span>
+                            </button>
+                        </div>
+                    </div>
+                    <p id="transcriptionText" class="text-gray-200 text-sm font-sans leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- Suggestion chips -->
+            <div id="suggestions" class="space-y-3 w-full max-w-md">
+                <button data-text="Scrape the latest news from TechCrunch"
+                    class="suggestion-chip w-full text-left bg-[#1c1c1e] hover:bg-[#2c2c2e] border border-gray-800 rounded-2xl p-4 transition-colors group">
+                    <p class="text-gray-200 text-sm font-sans group-hover:text-white transition-colors">Scrape the
+                        latest news from TechCrunch</p>
+                </button>
+                <button data-text="Check my scheduled tasks"
+                    class="suggestion-chip w-full text-left bg-[#1c1c1e] hover:bg-[#2c2c2e] border border-gray-800 rounded-2xl p-4 transition-colors group">
+                    <p class="text-gray-200 text-sm font-sans group-hover:text-white transition-colors">Check my
+                        scheduled tasks</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom control bar -->
+        <div id="controlBar"
+            class="absolute bottom-10 left-1/2 -translate-x-1/2 bg-[#1c1c1e]/80 backdrop-blur-md border border-gray-800 rounded-full px-6 py-4 flex items-center gap-6 z-50 shadow-2xl">
+            <!-- Keyboard toggle -->
+            <button id="keyboardBtn"
+                class="w-12 h-12 rounded-full flex items-center justify-center bg-[#2c2c2e] text-gray-300 hover:bg-gray-700 hover:text-white transition-colors"
+                title="Switch to text input">
+                <span class="material-symbols-outlined">keyboard</span>
+            </button>
+            <!-- Mic button (main action) -->
+            <button id="micBtn"
+                class="w-16 h-16 rounded-full flex items-center justify-center bg-white text-black hover:bg-gray-200 transition-all shadow-[0_0_20px_rgba(255,255,255,0.3)] relative"
+                title="Hold or click to record">
+                <span id="micIcon" class="material-symbols-outlined text-3xl">mic</span>
+                <!-- Recording pulse ring -->
+                <div id="micPulse"
+                    class="absolute inset-0 rounded-full border-2 border-red-500 opacity-0 pointer-events-none"></div>
+            </button>
+            <!-- Mute toggle -->
+            <button id="muteBtn"
+                class="w-12 h-12 rounded-full flex items-center justify-center bg-[#2c2c2e] text-gray-300 hover:bg-gray-700 hover:text-white transition-colors"
+                title="Toggle audio playback">
+                <span id="muteIcon" class="material-symbols-outlined">volume_off</span>
+            </button>
+            <!-- Close / Cancel -->
+            <button id="closeBtn"
+                class="w-12 h-12 rounded-full flex items-center justify-center bg-red-600 text-white hover:bg-red-700 transition-colors ml-2"
+                title="Cancel recording">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- Toast container -->
+    <div id="toastContainer"
+        class="fixed bottom-28 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 pointer-events-none">
+    </div>
+
+    <script>
+        // ── Config ─────────────────────────────────────────────────────────────
+        const API_BASE = "http://localhost:8000";
+
+        // ── DOM refs ───────────────────────────────────────────────────────────
+        const $ = (sel) => document.querySelector(sel);
+        const modelSelect = $("#modelSelect");
+        const themeToggleBtn = $("#themeToggleBtn");
+        const homeBtn = $("#homeBtn");
+        const micBtn = $("#micBtn");
+        const micIcon = $("#micIcon");
+        const micPulse = $("#micPulse");
+        const keyboardBtn = $("#keyboardBtn");
+        const muteBtn = $("#muteBtn");
+        const muteIcon = $("#muteIcon");
+        const closeBtn = $("#closeBtn");
+        const orbGlow = $("#orbGlow");
+        const visualizer = $("#visualizer");
+        const orbIcon = $("#orbIcon");
+        const processingSpinner = $("#processingSpinner");
+        const statusText = $("#statusText");
+        const textInputArea = $("#textInputArea");
+        const taskInput = $("#taskInput");
+        const submitTextBtn = $("#submitTextBtn");
+        const transcriptionResult = $("#transcriptionResult");
+        const transcriptionText = $("#transcriptionText");
+        const transcriptionMeta = $("#transcriptionMeta");
+        const editTranscriptionBtn = $("#editTranscriptionBtn");
+        const clearTranscriptionBtn = $("#clearTranscriptionBtn");
+        const suggestions = $("#suggestions");
+        const toastContainer = $("#toastContainer");
+
+        // ── State ──────────────────────────────────────────────────────────────
+        let state = "idle"; // idle | listening | processing
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let audioStream = null;
+        let analyserNode = null;
+        let audioContext = null;
+        let animFrameId = null;
+        let isTextMode = false;
+        let isMuted = false;
+
+        // ── Initialize ─────────────────────────────────────────────────────────
+        (async function init() {
+            // Build visualizer bars
+            for (let i = 0; i < 24; i++) {
+                const bar = document.createElement("div");
+                bar.className = "viz-bar w-1 bg-gradient-to-t from-blue-500 to-purple-400 rounded-full opacity-80";
+                bar.style.height = "4px";
+                visualizer.appendChild(bar);
+            }
+
+            // Fetch available Whisper models
+            try {
+                const res = await fetch(`${API_BASE}/api/whisper/models`);
+                if (res.ok) {
+                    const data = await res.json();
+                    modelSelect.innerHTML = "";
+                    data.models.forEach(m => {
+                        const opt = document.createElement("option");
+                        opt.value = m;
+                        opt.textContent = m;
+                        if (m === data.default_model) opt.selected = true;
+                        modelSelect.appendChild(opt);
+                    });
+                }
+            } catch (e) {
+                console.warn("Could not fetch Whisper models", e);
+            }
+        })();
+
+        // ── Toast ──────────────────────────────────────────────────────────────
+        function showToast(msg, type = "info", duration = 4000) {
+            const colors = {
+                info: "bg-blue-600/90 border-blue-500/40",
+                success: "bg-emerald-600/90 border-emerald-500/40",
+                error: "bg-red-600/90 border-red-500/40",
+                warning: "bg-amber-600/90 border-amber-500/40",
+            };
+            const icons = { info: "info", success: "check_circle", error: "error", warning: "warning" };
+            const el = document.createElement("div");
+            el.className = `toast-enter pointer-events-auto flex items-center gap-3 px-5 py-3 rounded-2xl border backdrop-blur-md text-white text-sm font-sans shadow-lg ${colors[type] || colors.info}`;
+            el.innerHTML = `<span class="material-symbols-outlined text-lg">${icons[type] || "info"}</span><span>${msg}</span>`;
+            toastContainer.appendChild(el);
+            setTimeout(() => {
+                el.classList.replace("toast-enter", "toast-exit");
+                el.addEventListener("animationend", () => el.remove());
+            }, duration);
+        }
+
+        // ── State machine ──────────────────────────────────────────────────────
+        function setState(newState) {
+            state = newState;
+            // Reset classes
+            orbGlow.classList.remove("from-red-500", "to-pink-500", "from-amber-500", "to-orange-500");
+            orbGlow.classList.add("from-blue-500", "to-purple-500");
+            micPulse.style.opacity = "0";
+            micPulse.classList.remove("animate-recording-ring");
+            processingSpinner.style.opacity = "0";
+            visualizer.style.opacity = "0";
+            orbIcon.style.opacity = "1";
+
+            switch (newState) {
+                case "idle":
+                    micIcon.textContent = "mic";
+                    micBtn.classList.remove("bg-red-500", "hover:bg-red-600");
+                    micBtn.classList.add("bg-white", "hover:bg-gray-200");
+                    micBtn.querySelector("span").classList.remove("text-white");
+                    micBtn.querySelector("span").classList.add("text-black");
+                    statusText.textContent = isTextMode ? "Type your task below" : "Hey, how can I help?";
+                    break;
+
+                case "listening":
+                    orbGlow.classList.remove("from-blue-500", "to-purple-500");
+                    orbGlow.classList.add("from-red-500", "to-pink-500");
+                    micIcon.textContent = "stop";
+                    micBtn.classList.remove("bg-white", "hover:bg-gray-200");
+                    micBtn.classList.add("bg-red-500", "hover:bg-red-600");
+                    micBtn.querySelector("span").classList.remove("text-black");
+                    micBtn.querySelector("span").classList.add("text-white");
+                    micPulse.style.opacity = "1";
+                    micPulse.classList.add("animate-recording-ring");
+                    visualizer.style.opacity = "1";
+                    orbIcon.style.opacity = "0.3";
+                    statusText.textContent = "Listening... click stop when done";
+                    break;
+
+                case "processing":
+                    orbGlow.classList.remove("from-blue-500", "to-purple-500");
+                    orbGlow.classList.add("from-amber-500", "to-orange-500");
+                    micIcon.textContent = "mic";
+                    micBtn.classList.remove("bg-red-500", "hover:bg-red-600");
+                    micBtn.classList.add("bg-white", "hover:bg-gray-200");
+                    micBtn.querySelector("span").classList.remove("text-white");
+                    micBtn.querySelector("span").classList.add("text-black");
+                    processingSpinner.style.opacity = "1";
+                    orbIcon.style.opacity = "0.2";
+                    statusText.textContent = "Processing with Whisper...";
+                    break;
+            }
+        }
+
+        // ── Mic recording ──────────────────────────────────────────────────────
+        async function startRecording() {
+            try {
+                audioStream = await navigator.mediaDevices.getUserMedia({
+                    audio: { echoCancellation: true, noiseSuppression: true, sampleRate: 16000 }
+                });
+            } catch (err) {
+                if (err.name === "NotAllowedError") {
+                    showToast("Microphone permission denied. Please allow mic access.", "error");
+                } else if (err.name === "NotFoundError") {
+                    showToast("No microphone found. Please connect a microphone.", "error");
+                } else {
+                    showToast(`Microphone error: ${err.message}`, "error");
+                }
+                return;
+            }
+
+            audioChunks = [];
+
+            // Set up audio analyser for visualizer
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const source = audioContext.createMediaStreamSource(audioStream);
+            analyserNode = audioContext.createAnalyser();
+            analyserNode.fftSize = 64;
+            source.connect(analyserNode);
+            startVisualizer();
+
+            // Create MediaRecorder
+            const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+                ? "audio/webm;codecs=opus"
+                : "audio/webm";
+            mediaRecorder = new MediaRecorder(audioStream, { mimeType });
+            mediaRecorder.ondataavailable = (e) => {
+                if (e.data.size > 0) audioChunks.push(e.data);
+            };
+            mediaRecorder.onstop = () => {
+                stopVisualizer();
+                const blob = new Blob(audioChunks, { type: mimeType });
+                transcribeAudio(blob);
+            };
+            mediaRecorder.onerror = (e) => {
+                showToast(`Recording error: ${e.error?.message || "Unknown"}`, "error");
+                stopRecording();
+            };
+
+            mediaRecorder.start(250); // collect in 250ms chunks
+            setState("listening");
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state !== "inactive") {
+                mediaRecorder.stop();
+            }
+            if (audioStream) {
+                audioStream.getTracks().forEach(t => t.stop());
+                audioStream = null;
+            }
+            if (audioContext) {
+                audioContext.close().catch(() => { });
+                audioContext = null;
+            }
+        }
+
+        // ── Visualizer ─────────────────────────────────────────────────────────
+        function startVisualizer() {
+            const bars = visualizer.querySelectorAll(".viz-bar");
+            const bufferLength = analyserNode.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+
+            function draw() {
+                animFrameId = requestAnimationFrame(draw);
+                analyserNode.getByteFrequencyData(dataArray);
+
+                bars.forEach((bar, i) => {
+                    const idx = Math.floor((i / bars.length) * bufferLength);
+                    const val = dataArray[idx] || 0;
+                    const h = Math.max(4, (val / 255) * 100);
+                    bar.style.height = `${h}px`;
+                });
+            }
+            draw();
+        }
+
+        function stopVisualizer() {
+            if (animFrameId) cancelAnimationFrame(animFrameId);
+            animFrameId = null;
+            visualizer.querySelectorAll(".viz-bar").forEach(b => b.style.height = "4px");
+        }
+
+        // ── Transcribe via API ─────────────────────────────────────────────────
+        async function transcribeAudio(blob) {
+            setState("processing");
+
+            const formData = new FormData();
+            formData.append("audio", blob, "recording.webm");
+            formData.append("model", modelSelect.value);
+
+            try {
+                const res = await fetch(`${API_BASE}/api/transcribe`, {
+                    method: "POST",
+                    body: formData,
+                });
+
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.detail || `Server error ${res.status}`);
+                }
+
+                const data = await res.json();
+
+                if (!data.text || data.text.trim() === "") {
+                    showToast("No speech detected. Try speaking louder or closer to the mic.", "warning");
+                    setState("idle");
+                    return;
+                }
+
+                // Show result
+                showTranscription(data.text, data.model_used, data.duration_ms);
+                showToast("Transcription complete!", "success", 2500);
+                setState("idle");
+
+            } catch (err) {
+                showToast(`Transcription failed: ${err.message}`, "error");
+                setState("idle");
+            }
+        }
+
+        // ── Transcription display ──────────────────────────────────────────────
+        function showTranscription(text, model, durationMs) {
+            transcriptionText.textContent = text;
+            transcriptionMeta.textContent = `${model} · ${(durationMs / 1000).toFixed(1)}s`;
+            transcriptionResult.classList.remove("hidden");
+            suggestions.classList.add("hidden");
+
+            // Also fill the text input (so it's ready if user switches to text mode)
+            taskInput.value = text;
+        }
+
+        function clearTranscription() {
+            transcriptionResult.classList.add("hidden");
+            transcriptionText.textContent = "";
+            transcriptionMeta.textContent = "";
+            taskInput.value = "";
+            suggestions.classList.remove("hidden");
+            setState("idle");
+        }
+
+        // ── Event listeners ────────────────────────────────────────────────────
+
+        // Mic button
+        micBtn.addEventListener("click", () => {
+            if (state === "processing") return;
+            if (state === "listening") {
+                stopRecording();
+            } else {
+                // Exit text mode if active
+                if (isTextMode) {
+                    isTextMode = false;
+                    textInputArea.classList.add("hidden");
+                    keyboardBtn.classList.remove("bg-blue-500", "text-white");
+                    keyboardBtn.classList.add("bg-[#2c2c2e]", "text-gray-300");
+                }
+                startRecording();
+            }
+        });
+
+        // Keyboard toggle
+        keyboardBtn.addEventListener("click", () => {
+            if (state === "listening") return;
+            isTextMode = !isTextMode;
+            if (isTextMode) {
+                textInputArea.classList.remove("hidden");
+                suggestions.classList.add("hidden");
+                keyboardBtn.classList.remove("bg-[#2c2c2e]", "text-gray-300");
+                keyboardBtn.classList.add("bg-blue-500", "text-white");
+                statusText.textContent = "Type your task below";
+                taskInput.focus();
+            } else {
+                textInputArea.classList.add("hidden");
+                if (transcriptionResult.classList.contains("hidden")) {
+                    suggestions.classList.remove("hidden");
+                }
+                keyboardBtn.classList.remove("bg-blue-500", "text-white");
+                keyboardBtn.classList.add("bg-[#2c2c2e]", "text-gray-300");
+                statusText.textContent = "Hey, how can I help?";
+            }
+        });
+
+        // Submit text (redirects to dashboard with task filled)
+        function handleSubmitTask(text) {
+            if (!text || !text.trim()) {
+                showToast("Please enter or speak a task first.", "warning");
+                return;
+            }
+            // Redirect to dashboard with the task pre-filled as a query param
+            const encoded = encodeURIComponent(text.trim());
+            window.location.href = `dashboard.html?voice_task=${encoded}`;
+        }
+
+        submitTextBtn.addEventListener("click", () => handleSubmitTask(taskInput.value));
+        taskInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") handleSubmitTask(taskInput.value);
+        });
+
+        // Suggestion chips
+        document.querySelectorAll(".suggestion-chip").forEach(chip => {
+            chip.addEventListener("click", () => {
+                const text = chip.dataset.text;
+                handleSubmitTask(text);
+            });
+        });
+
+        // Edit transcription → switch to text mode with the text filled
+        editTranscriptionBtn.addEventListener("click", () => {
+            taskInput.value = transcriptionText.textContent;
+            isTextMode = true;
+            textInputArea.classList.remove("hidden");
+            transcriptionResult.classList.add("hidden");
+            keyboardBtn.classList.remove("bg-[#2c2c2e]", "text-gray-300");
+            keyboardBtn.classList.add("bg-blue-500", "text-white");
+            statusText.textContent = "Edit your task and submit";
+            taskInput.focus();
+        });
+
+        // Clear transcription
+        clearTranscriptionBtn.addEventListener("click", clearTranscription);
+
+        // Mute toggle (for future TTS / audio playback)
+        muteBtn.addEventListener("click", () => {
+            isMuted = !isMuted;
+            muteIcon.textContent = isMuted ? "volume_up" : "volume_off";
+            showToast(isMuted ? "Audio playback enabled" : "Audio playback muted", "info", 1500);
+        });
+
+        // Close / Cancel
+        closeBtn.addEventListener("click", () => {
+            if (state === "listening") {
+                stopRecording();
+                setState("idle");
+                showToast("Recording cancelled", "info", 1500);
+            } else if (state === "processing") {
+                showToast("Please wait for processing to complete", "warning", 1500);
+            } else {
+                clearTranscription();
+            }
+        });
+
+        // Theme toggle
+        themeToggleBtn.addEventListener("click", () => {
+            document.documentElement.classList.toggle("dark");
+        });
+
+        // Home button → navigates to dashboard
+        homeBtn.addEventListener("click", () => {
+            window.location.href = "dashboard.html";
+        });
+
+        // ── Handle incoming voice_task param on dashboard ───────────────────────
+        // If dashboard.html reads ?voice_task=..., it can pre-fill the query field.
+        // This is handled on the dashboard side.
+    </script>
+
+</body>
+
+</html>

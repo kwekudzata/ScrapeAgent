@@ -1,6 +1,6 @@
 # 🌐 AI Web Scraping Agent
 
-A full-stack AI-powered web scraping agent with a clean, developer-aesthetic UI. Enter any URL, describe what you're looking for, and get structured results back as JSON, Markdown, or plain text.
+A full-stack AI-powered web scraping agent with a clean, developer-aesthetic UI. Enter any URL, describe what you're looking for, and get structured results back as JSON, Markdown, or plain text. Supports voice input via Whisper, LLM-enhanced scraping via Ollama, scheduled scraping, and SMS/WhatsApp alerts.
 
 ![Dark Theme](https://img.shields.io/badge/theme-dark-0d1117?style=flat-square)
 ![Python](https://img.shields.io/badge/python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)
@@ -13,6 +13,10 @@ A full-stack AI-powered web scraping agent with a clean, developer-aesthetic UI.
 - **URL Scraping** — Visit any website and extract content
 - **Query-Based Extraction** — Describe what you want; the agent finds matching content
 - **Multiple Output Formats** — JSON, Markdown, or plain text
+- **🎤 Voice Input (Whisper)** — Speak your task; OpenAI Whisper transcribes it and auto-fills the input field. Selectable models: tiny, base, small, medium, large
+- **🤖 Ollama LLM Integration** — LLM-enhanced scraping and a chat interface for discussing scraped data. Auto-falls back to rule-based extraction when Ollama is unavailable
+- **⏱️ Scheduled Scraping** — Create recurring scrape jobs with configurable intervals, start/stop controls, and live countdown timers
+- **📱 SMS / WhatsApp Alerts** — Send scrape results to a phone number via Twilio
 - **Rate Limiting** — Token-bucket rate limiter per domain
 - **robots.txt Compliance** — Automatically respects robots.txt rules
 - **Request Queue** — Concurrency-controlled async queue
@@ -27,18 +31,24 @@ A full-stack AI-powered web scraping agent with a clean, developer-aesthetic UI.
 ## 📁 Project Structure
 
 ```
-AI AGENT/
+ScrapeAgent/
 ├── backend/
 │   ├── main.py              # FastAPI entry point & API routes
 │   ├── scraper.py           # BeautifulSoup scraping engine
+│   ├── llm_agent.py         # Ollama LLM integration
+│   ├── scheduler.py         # APScheduler-based recurring scrapes
 │   ├── rate_limiter.py      # Token-bucket rate limiter + robots.txt
 │   ├── queue_manager.py     # Async request queue
 │   ├── history.py           # JSON-file history storage
+│   ├── sms.py               # Twilio SMS / WhatsApp delivery
 │   ├── models.py            # Pydantic request/response models
 │   ├── config.py            # Environment-based settings
 │   └── requirements.txt     # Python dependencies
 ├── frontend/
-│   └── index.html           # Single-page app (HTML + Tailwind + JS)
+│   ├── index.html           # Landing page
+│   ├── dashboard.html       # Main scraping dashboard
+│   ├── voiceUI.html         # Voice input dashboard (Whisper)
+│   └── docs.html            # API documentation page
 ├── .env.example             # Environment variable template
 └── README.md                # This file
 ```
@@ -101,15 +111,46 @@ Then visit **http://localhost:3000**.
 
 ## 🔌 API Endpoints
 
+### Core Scraping
+
 | Method   | Endpoint                 | Description               |
 | -------- | ------------------------ | ------------------------- |
 | `POST`   | `/api/scrape`            | Submit a scrape request   |
 | `GET`    | `/api/history`           | List request history      |
 | `GET`    | `/api/history/{id}`      | Get a single history item |
-| `DELETE` | `/api/history`           | Clear history             |
+| `DELETE` | `/api/history/{id}`      | Delete a history item     |
+| `DELETE` | `/api/history`           | Clear all history         |
 | `GET`    | `/api/export/{format}`   | Export as `json` or `csv` |
 | `GET`    | `/api/queue/status`      | Queue status              |
 | `GET`    | `/api/rate-limit/status` | Rate limiter status       |
+
+### Voice Input (Whisper)
+
+| Method | Endpoint              | Description                                      |
+| ------ | --------------------- | ------------------------------------------------ |
+| `POST` | `/api/transcribe`     | Upload audio file → Whisper transcription → text |
+| `GET`  | `/api/whisper/models` | List available Whisper models + default           |
+
+### Ollama / LLM
+
+| Method | Endpoint                  | Description                              |
+| ------ | ------------------------- | ---------------------------------------- |
+| `GET`  | `/api/ollama/status`      | Check Ollama connection + available models |
+| `POST` | `/api/scrape/intelligent` | LLM-enhanced scraping (auto-fallback)    |
+| `POST` | `/api/chat`               | Chat with the LLM about scraped data     |
+
+### Scheduling
+
+| Method   | Endpoint                            | Description              |
+| -------- | ----------------------------------- | ------------------------ |
+| `POST`   | `/api/schedule/create`              | Create a scheduled task  |
+| `GET`    | `/api/schedule/list`                | List all schedules       |
+| `GET`    | `/api/schedule/{id}`                | Get schedule details     |
+| `POST`   | `/api/schedule/stop/{id}`           | Stop a schedule          |
+| `POST`   | `/api/schedule/stop/all`            | Stop all schedules       |
+| `GET`    | `/api/schedule/results/{id}`        | Get schedule results     |
+| `DELETE` | `/api/schedule/results/{id}`        | Clear schedule results   |
+| `DELETE` | `/api/schedule/{id}`                | Delete a schedule        |
 
 ### Example: Scrape Request
 
@@ -123,20 +164,35 @@ curl -X POST http://localhost:8000/api/scrape \
   }'
 ```
 
+### Example: Voice Transcription
+
+```bash
+curl -X POST http://localhost:8000/api/transcribe \
+  -F "audio=@recording.webm" \
+  -F "model=base"
+```
+
 ---
 
 ## ⚙️ Environment Variables
 
-| Variable               | Default                | Description                        |
-| ---------------------- | ---------------------- | ---------------------------------- |
-| `RATE_LIMIT_REQUESTS`  | `10`                   | Max requests per period per domain |
-| `RATE_LIMIT_PERIOD`    | `60`                   | Rate limit period in seconds       |
-| `MAX_CONCURRENT`       | `5`                    | Max concurrent scrape requests     |
-| `HISTORY_FILE`         | `history.json`         | Path to history storage file       |
-| `HOST`                 | `0.0.0.0`              | Server bind host                   |
-| `PORT`                 | `8000`                 | Server bind port                   |
-| `REQUEST_TIMEOUT`      | `30`                   | HTTP request timeout (seconds)     |
-| `USER_AGENT`           | `WebScrapingAgent/1.0` | User-Agent string for requests     |
+| Variable               | Default                      | Description                        |
+| ---------------------- | ---------------------------- | ---------------------------------- |
+| `RATE_LIMIT_REQUESTS`  | `10`                         | Max requests per period per domain |
+| `RATE_LIMIT_PERIOD`    | `60`                         | Rate limit period in seconds       |
+| `MAX_CONCURRENT`       | `5`                          | Max concurrent scrape requests     |
+| `HISTORY_FILE`         | `history.json`               | Path to history storage file       |
+| `HOST`                 | `0.0.0.0`                    | Server bind host                   |
+| `PORT`                 | `8000`                       | Server bind port                   |
+| `REQUEST_TIMEOUT`      | `30`                         | HTTP request timeout (seconds)     |
+| `USER_AGENT`           | `WebScrapingAgent/1.0`       | User-Agent string for requests     |
+| `WHISPER_MODEL`        | `base`                       | Default Whisper model for voice input |
+| `OLLAMA_BASE_URL`      | `http://localhost:11434`     | Ollama API base URL                |
+| `OLLAMA_MODEL`         | `qwen3.5:cloud`              | Default Ollama model               |
+| `OLLAMA_TIMEOUT`       | `300`                        | Ollama request timeout (seconds)   |
+| `TWILIO_ACCOUNT_SID`   | —                            | Twilio account SID for SMS         |
+| `TWILIO_AUTH_TOKEN`    | —                            | Twilio auth token                  |
+| `TWILIO_PHONE_NUMBER`  | —                            | Twilio sender phone number         |
 
 ---
 

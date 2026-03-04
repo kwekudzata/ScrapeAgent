@@ -312,3 +312,75 @@ async def scrape(request: ScrapeRequest) -> dict:
             "error": f"Unexpected error: {str(exc)}",
             "duration_ms": duration,
         }
+
+
+async def scrape_intelligent(url: str, query: str, render_js: bool = False, output_format_str: str = "json") -> dict:
+    """Scrape a URL and enhance extraction with LLM understanding.
+
+    Falls back to rule-based extraction if Ollama is unavailable.
+    """
+    from llm_agent import OllamaAgent
+    from models import OutputFormat
+
+    start = time.perf_counter()
+    llm_used = False
+    model_name = None
+
+    try:
+        # --- Standard fetch & parse ---
+        if render_js:
+            html = await fetch_page_with_js(url)
+        else:
+            response = await fetch_page(url)
+            html = response.text
+
+        soup = parse_page(html, url)
+        rule_result = extract_data(soup, query, url)
+
+        # Get raw text for LLM
+        raw_text = rule_result.raw_text_snippet or ""
+
+        # --- LLM Enhancement ---
+        llm_data = None
+        agent = OllamaAgent()
+
+        if agent.is_available():
+            try:
+                llm_data = await agent.understand_task(query, raw_text)
+                llm_used = True
+                model_name = agent.model
+            except Exception as exc:
+                logger.warning(f"LLM extraction failed, using rule-based: {exc}")
+        else:
+            logger.info("Ollama not available, using rule-based extraction only")
+
+        # --- Format output ---
+        fmt = OutputFormat(output_format_str)
+        formatted = format_result(rule_result, fmt, query, url)
+
+        duration = int((time.perf_counter() - start) * 1000)
+
+        return {
+            "result": rule_result.model_dump(),
+            "formatted_result": formatted,
+            "llm_result": llm_data,
+            "llm_used": llm_used,
+            "model_used": model_name,
+            "status": "success",
+            "error": None,
+            "duration_ms": duration,
+        }
+
+    except Exception as exc:
+        duration = int((time.perf_counter() - start) * 1000)
+        logger.exception(f"Intelligent scrape failed for {url}")
+        return {
+            "result": None,
+            "formatted_result": None,
+            "llm_result": None,
+            "llm_used": False,
+            "model_used": None,
+            "status": "error",
+            "error": str(exc),
+            "duration_ms": duration,
+        }

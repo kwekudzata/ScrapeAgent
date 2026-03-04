@@ -63,7 +63,8 @@ class ScheduleManager:
             last_run_status="pending",
             target_phone_number=request.target_phone_number,
             delivery_method=request.delivery_method,
-            output_format=request.output_format
+            output_format=request.output_format,
+            use_llm=request.use_llm
         )
         
         self.schedules[schedule_id] = status

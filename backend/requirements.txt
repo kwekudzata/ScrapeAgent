@@ -8,3 +8,4 @@ playwright
 twilio
 apscheduler==3.10.4
 redis==5.0.1
+python-multipart

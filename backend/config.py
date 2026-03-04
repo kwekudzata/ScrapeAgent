@@ -37,5 +37,13 @@ class Settings:
     TWILIO_PHONE_NUMBER: str | None = os.getenv("TWILIO_PHONE_NUMBER")
     TWILIO_WHATSAPP_NUMBER: str | None = os.getenv("TWILIO_WHATSAPP_NUMBER")
 
+    # Ollama LLM
+    OLLAMA_BASE_URL: str = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+    OLLAMA_MODEL: str = os.getenv("OLLAMA_MODEL", "qwen3.5:cloud")
+    OLLAMA_TIMEOUT: int = int(os.getenv("OLLAMA_TIMEOUT", "300"))
+
+    # Whisper (Voice-to-Text)
+    WHISPER_MODEL: str = os.getenv("WHISPER_MODEL", "base")
+
 
 settings = Settings()

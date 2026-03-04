@@ -16,14 +16,23 @@ if sys.stderr.encoding.lower() != 'utf-8':
 if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
 
-from fastapi import FastAPI, HTTPException, Query
+import os
+import tempfile
+import time
+
+from fastapi import FastAPI, HTTPException, Query, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
 
 from config import settings
-from models import OutputFormat, ScrapeRequest, ScrapeResponse, ScheduleRequest, ScheduleSummary
+from models import (
+    OutputFormat, ScrapeRequest, ScrapeResponse,
+    ScheduleRequest, ScheduleSummary,
+    IntelligentScrapeRequest, ChatRequest, ChatResponse,
+)
 from scheduler import schedule_manager
-from scraper import scrape
+from scraper import scrape, scrape_intelligent
+from llm_agent import OllamaAgent
 from rate_limiter import rate_limiter, robots_checker
 from queue_manager import queue_manager
 from history import history_manager
@@ -109,9 +118,19 @@ app.add_middleware(
 )
 
 
+# Global LLM agent instance
+ollama_agent = OllamaAgent()
+
+
 @app.on_event("startup")
 async def startup_event():
     schedule_manager.start()
+    # Test Ollama connection (non-blocking — logs result)
+    status = await ollama_agent.test_connection()
+    if status["connected"]:
+        logger.info(f"Ollama ready: {status['active_model']}")
+    else:
+        logger.warning("Ollama not available — LLM features will be disabled")
 
 
 @app.on_event("shutdown")
@@ -267,6 +286,7 @@ async def list_schedules(active_only: bool = True):
         ScheduleSummary(
             id=s.id,
             url=s.url,
+            query=s.task,
             interval=s.interval,
             next_run=s.next_run,
             runs_completed=s.runs_completed,
@@ -319,6 +339,110 @@ async def delete_schedule(schedule_id: str):
     if schedule_id in schedule_manager.schedules:
         del schedule_manager.schedules[schedule_id]
     return {"status": "deleted"}
+
+
+# ── Ollama / LLM Endpoints ──────────────────────────────────────────────────
+
+
+@app.get("/api/ollama/status")
+async def ollama_status():
+    """Check Ollama connection and return available models."""
+    return await ollama_agent.test_connection()
+
+
+@app.post("/api/scrape/intelligent")
+async def scrape_intelligent_endpoint(request: IntelligentScrapeRequest):
+    """Scrape a URL with LLM-enhanced extraction (auto-fallback to rule-based)."""
+    logger.info(f"Intelligent scrape: {request.url} | query: {request.query!r} | llm={request.use_llm}")
+
+    result = await scrape_intelligent(
+        url=request.url,
+        query=request.query,
+        render_js=request.render_js,
+        output_format_str=request.output_format.value,
+    )
+
+    if result["status"] == "error":
+        raise HTTPException(status_code=500, detail=result["error"])
+
+    # Send SMS/WhatsApp alert if requested
+    if request.target_phone_number and result["status"] == "success" and result.get("formatted_result"):
+        threading.Thread(
+            target=send_message,
+            args=(request.target_phone_number, result["formatted_result"], request.delivery_method),
+            daemon=True
+        ).start()
+
+    return result
+
+
+@app.post("/api/chat", response_model=ChatResponse)
+async def chat_with_llm(request: ChatRequest):
+    """Chat with the LLM about scraped data."""
+    if not ollama_agent.is_available():
+        raise HTTPException(status_code=503, detail="Ollama is not available")
+
+    reply = await ollama_agent.chat_mode(request.message, request.context)
+    return ChatResponse(reply=reply, model_used=ollama_agent.model)
+
+
+# ── Whisper / Voice-to-Text Endpoints ───────────────────────────────────────
+
+WHISPER_MODELS = ["tiny", "base", "small", "medium", "large"]
+
+
+@app.get("/api/whisper/models")
+async def whisper_models():
+    """Return available Whisper model names and the configured default."""
+    return {
+        "models": WHISPER_MODELS,
+        "default_model": settings.WHISPER_MODEL,
+    }
+
+
+@app.post("/api/transcribe")
+async def transcribe_audio(
+    audio: UploadFile = File(..., description="Audio file to transcribe"),
+    model: str = Form(default=None, description="Whisper model to use"),
+):
+    """Receive an audio file, transcribe it with Whisper, return the text."""
+    chosen_model = model if model and model in WHISPER_MODELS else settings.WHISPER_MODEL
+    logger.info(f"Transcribe request: model={chosen_model}, file={audio.filename}")
+
+    # Save upload to a temp file
+    suffix = os.path.splitext(audio.filename or "audio.webm")[1] or ".webm"
+    tmp = tempfile.NamedTemporaryFile(delete=False, suffix=suffix)
+    try:
+        contents = await audio.read()
+        tmp.write(contents)
+        tmp.close()
+
+        # Run Whisper in a thread-pool so we don't block the event loop
+        import whisper as whisper_lib
+
+        loop = asyncio.get_running_loop()
+        start = time.perf_counter()
+
+        def _transcribe():
+            mdl = whisper_lib.load_model(chosen_model)
+            result = mdl.transcribe(tmp.name, fp16=False)
+            return result["text"].strip()
+
+        text = await loop.run_in_executor(None, _transcribe)
+        duration_ms = int((time.perf_counter() - start) * 1000)
+
+        logger.info(f"Transcription done ({duration_ms}ms): {text[:80]}...")
+        return {"text": text, "model_used": chosen_model, "duration_ms": duration_ms}
+
+    except Exception as exc:
+        logger.error(f"Whisper transcription failed: {exc}")
+        raise HTTPException(status_code=500, detail=f"Transcription failed: {exc}")
+    finally:
+        # Clean up the temp file
+        try:
+            os.unlink(tmp.name)
+        except OSError:
+            pass
 
 
 # ── Run ──────────────────────────────────────────────────────────────────────
