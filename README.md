@@ -50,7 +50,7 @@ ScrapeAgent/
 │   ├── voiceUI.html         # Voice input dashboard (Whisper)
 │   └── docs.html            # API documentation page
 ├── .env.example             # Environment variable template
-└── README.md                # This file
+└── README.md                # This file.
 ```
 
 ---
