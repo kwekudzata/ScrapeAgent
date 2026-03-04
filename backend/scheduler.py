@@ -126,11 +126,12 @@ class ScheduleManager:
                     
                 msg_body += f"\n\nRun {schedule.runs_completed + 1} completed."
                 
-                await send_message(
-                    to_number=schedule.target_phone_number,
-                    body=msg_body,
-                    method=schedule.delivery_method
-                )
+                # send_message is synchronous — run in a thread to avoid blocking
+                threading.Thread(
+                    target=send_message,
+                    args=(schedule.target_phone_number, msg_body, schedule.delivery_method),
+                    daemon=True
+                ).start()
             
             # Store result with timestamp
             schedule.results.append({
