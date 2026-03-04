@@ -411,6 +411,17 @@ async def transcribe_audio(
 
     # Save upload to a temp file
     suffix = os.path.splitext(audio.filename or "audio.webm")[1] or ".webm"
+    # Whisper requires ffmpeg to decode audio — check early with a clear message
+    import shutil
+    if not shutil.which("ffmpeg"):
+        raise HTTPException(
+            status_code=500,
+            detail="ffmpeg is not installed or not on PATH. "
+                   "Whisper needs ffmpeg to decode audio files. "
+                   "Install it: https://ffmpeg.org/download.html  "
+                   "(or run: winget install ffmpeg / choco install ffmpeg)",
+        )
+
     tmp = tempfile.NamedTemporaryFile(delete=False, suffix=suffix)
     try:
         contents = await audio.read()
