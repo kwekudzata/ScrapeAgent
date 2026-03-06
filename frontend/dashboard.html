@@ -75,7 +75,7 @@
   <aside
     class="w-full md:w-20 bg-surface-light dark:bg-black border-r border-border-light dark:border-border-dark flex md:flex-col justify-between items-center py-4 md:py-8 px-4 md:px-0 fixed md:relative bottom-0 z-50 md:z-0 md:h-screen shadow-[0_-1px_3px_rgba(0,0,0,0.1)] md:shadow-none">
     <div class="hidden md:flex flex-col items-center gap-6">
-      <a href="/"
+      <a href="index.html"
         class="w-12 h-12 flex items-center justify-center rounded-xl bg-gray-200 dark:bg-white text-black hover:scale-105 transition-transform cursor-pointer">
         <span class="material-icons-outlined text-2xl">dataset</span>
       </a>
@@ -92,7 +92,7 @@
         class="p-3 text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors">
         <span class="material-icons-outlined text-2xl">history</span>
       </button>
-      <a href="/"
+      <a href="index.html"
         class="w-12 h-12 flex items-center justify-center rounded-xl bg-gray-200 dark:bg-white text-black shadow-lg transform -translate-y-4 border-4 border-background-light dark:border-background-dark">
         <span class="material-icons-outlined text-2xl">dataset</span>
       </a>
@@ -399,7 +399,7 @@
     </div>
   </main>
   <script>
-    const API_BASE = "https://scrapeagent.onrender.com";
+    const API_BASE = "http://localhost:8000";
     let lastResult = null;
     let countdownInterval = null;
     let pollingInterval = null;
@@ -420,6 +420,18 @@
     const queryInput = document.getElementById("query-input");
     const sysText = document.getElementById("system-status-text");
     const sysDot = document.getElementById("system-status-dot");
+
+    // --- Parse URL Parameters ---
+    const urlParams = new URLSearchParams(window.location.search);
+    const prefilledUrl = urlParams.get('url');
+    const prefilledQuery = urlParams.get('query') || urlParams.get('voice_task');
+
+    if (prefilledUrl) {
+      urlInput.value = prefilledUrl;
+    }
+    if (prefilledQuery) {
+      queryInput.value = prefilledQuery;
+    }
 
     // --- System Status Updates ---
     let statusCollapseTimer = null;

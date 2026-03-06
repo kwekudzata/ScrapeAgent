@@ -176,7 +176,9 @@
             </p>
 
             <!-- Text input area (hidden by default, shown when keyboard mode is active) -->
-            <div id="textInputArea" class="w-full max-w-lg hidden">
+            <div id="textInputArea" class="w-full max-w-lg hidden flex-col gap-3">
+                <input id="urlInput" type="text" placeholder="Target URL (e.g. amazon.com/shoes)"
+                    class="w-full bg-[#1c1c1e] border border-gray-700 rounded-2xl px-5 py-4 text-sm text-gray-200 font-sans placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30 transition-all" />
                 <div class="relative">
                     <input id="taskInput" type="text" placeholder="Describe your scraping task..."
                         class="w-full bg-[#1c1c1e] border border-gray-700 rounded-2xl px-5 py-4 pr-14 text-sm text-gray-200 font-sans placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30 transition-all" />
@@ -263,7 +265,7 @@
 
     <script>
         // ── Config ─────────────────────────────────────────────────────────────
-        const API_BASE = "https://scrapeagent.onrender.com";
+        const API_BASE = "http://localhost:8000";
 
         // ── DOM refs ───────────────────────────────────────────────────────────
         const $ = (sel) => document.querySelector(sel);
@@ -283,6 +285,7 @@
         const processingSpinner = $("#processingSpinner");
         const statusText = $("#statusText");
         const textInputArea = $("#textInputArea");
+        const urlInput = $("#urlInput");
         const taskInput = $("#taskInput");
         const submitTextBtn = $("#submitTextBtn");
         const transcriptionResult = $("#transcriptionResult");
@@ -496,6 +499,7 @@
         // ── Transcribe via API ─────────────────────────────────────────────────
         async function transcribeAudio(blob) {
             setState("processing");
+            statusText.textContent = "Processing with Whisper...";
 
             const formData = new FormData();
             formData.append("audio", blob, "recording.webm");
@@ -520,9 +524,44 @@
                     return;
                 }
 
+                statusText.textContent = "Extracting URL and Task via AI...";
+
+                // Use Ollama (chat API) to extract URL and Task
+                const prompt = `You are a strict data extraction assistant. Extract the target website URL or domain name (e.g. "bbc.com", "amazon.com", "https://xyz.com") and the core task from this text: "${data.text}". Return ONLY a valid JSON object with EXACTLY two keys: "url" and "task". If no URL or domain is explicitly mentioned, set "url" to an empty string. Do not add any conversational text or markdown. Example input: "Check nike.com for new running shoes" Example output: {"url": "nike.com", "task": "find new running shoes"}`;
+
+                let extractedUrl = "";
+                let extractedTask = data.text; // fallback
+
+                try {
+                    const llmRes = await fetch(`${API_BASE}/api/chat`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ message: prompt, context: "" })
+                    });
+
+                    if (llmRes.ok) {
+                        const llmData = await llmRes.json();
+                        let reply = llmData.reply.trim();
+                        // Strip markdown formatting if AI returned it
+                        reply = reply.replace(/^```(?:json)?\n?/, "").replace(/\n?```$/, "").trim();
+
+                        try {
+                            const parsed = JSON.parse(reply);
+                            if (parsed.url !== undefined) extractedUrl = parsed.url;
+                            if (parsed.task !== undefined && parsed.task.trim() !== "") extractedTask = parsed.task;
+                        } catch (parseErr) {
+                            console.warn("Failed to parse JSON from AI", parseErr, reply);
+                        }
+                    } else {
+                        console.warn("AI extraction returned non-ok status");
+                    }
+                } catch (e) {
+                    console.warn("AI extraction request failed", e);
+                }
+
                 // Show result
-                showTranscription(data.text, data.model_used, data.duration_ms);
-                showToast("Transcription complete!", "success", 2500);
+                showTranscription(data.text, data.model_used, data.duration_ms, extractedUrl, extractedTask);
+                showToast("Transcription and Extraction complete!", "success", 2500);
                 setState("idle");
 
             } catch (err) {
@@ -532,20 +571,22 @@
         }
 
         // ── Transcription display ──────────────────────────────────────────────
-        function showTranscription(text, model, durationMs) {
-            transcriptionText.textContent = text;
+        function showTranscription(text, model, durationMs, url, task) {
+            transcriptionText.innerHTML = `<span class="block"><strong>URL:</strong> ${url || 'None detected'}</span><span class="block mt-1"><strong>Task:</strong> ${task}</span><span class="block mt-2 text-xs text-gray-500 italic">Original: "${text}"</span>`;
             transcriptionMeta.textContent = `${model} · ${(durationMs / 1000).toFixed(1)}s`;
             transcriptionResult.classList.remove("hidden");
             suggestions.classList.add("hidden");
 
-            // Also fill the text input (so it's ready if user switches to text mode)
-            taskInput.value = text;
+            // Also fill the text inputs so they are ready
+            urlInput.value = url || "";
+            taskInput.value = task || text;
         }
 
         function clearTranscription() {
             transcriptionResult.classList.add("hidden");
-            transcriptionText.textContent = "";
+            transcriptionText.innerHTML = "";
             transcriptionMeta.textContent = "";
+            urlInput.value = "";
             taskInput.value = "";
             suggestions.classList.remove("hidden");
             setState("idle");
@@ -563,6 +604,7 @@
                 if (isTextMode) {
                     isTextMode = false;
                     textInputArea.classList.add("hidden");
+                    textInputArea.classList.remove("flex");
                     keyboardBtn.classList.remove("bg-blue-500", "text-white");
                     keyboardBtn.classList.add("bg-[#2c2c2e]", "text-gray-300");
                 }
@@ -576,6 +618,7 @@
             isTextMode = !isTextMode;
             if (isTextMode) {
                 textInputArea.classList.remove("hidden");
+                textInputArea.classList.add("flex");
                 suggestions.classList.add("hidden");
                 keyboardBtn.classList.remove("bg-[#2c2c2e]", "text-gray-300");
                 keyboardBtn.classList.add("bg-blue-500", "text-white");
@@ -583,6 +626,7 @@
                 taskInput.focus();
             } else {
                 textInputArea.classList.add("hidden");
+                textInputArea.classList.remove("flex");
                 if (transcriptionResult.classList.contains("hidden")) {
                     suggestions.classList.remove("hidden");
                 }
@@ -593,17 +637,18 @@
         });
 
         // Submit text (redirects to dashboard with task filled)
-        function handleSubmitTask(text) {
-            if (!text || !text.trim()) {
+        function handleSubmitTask(taskStr, urlStr = "") {
+            if (!taskStr || !taskStr.trim()) {
                 showToast("Please enter or speak a task first.", "warning");
                 return;
             }
-            // Redirect to dashboard with the task pre-filled as a query param
-            const encoded = encodeURIComponent(text.trim());
-            window.location.href = `dashboard.html?voice_task=${encoded}`;
+            // Redirect to dashboard with the task and url pre-filled as query params
+            const encodedTask = encodeURIComponent(taskStr.trim());
+            const encodedUrl = encodeURIComponent(urlStr.trim());
+            window.location.href = `dashboard.html?query=${encodedTask}&url=${encodedUrl}`;
         }
 
-        submitTextBtn.addEventListener("click", () => handleSubmitTask(taskInput.value));
+        submitTextBtn.addEventListener("click", () => handleSubmitTask(taskInput.value, urlInput.value));
         taskInput.addEventListener("keydown", (e) => {
             if (e.key === "Enter") handleSubmitTask(taskInput.value);
         });
@@ -618,9 +663,9 @@
 
         // Edit transcription → switch to text mode with the text filled
         editTranscriptionBtn.addEventListener("click", () => {
-            taskInput.value = transcriptionText.textContent;
             isTextMode = true;
             textInputArea.classList.remove("hidden");
+            textInputArea.classList.add("flex");
             transcriptionResult.classList.add("hidden");
             keyboardBtn.classList.remove("bg-[#2c2c2e]", "text-gray-300");
             keyboardBtn.classList.add("bg-blue-500", "text-white");
@@ -661,8 +706,8 @@
             window.location.href = "dashboard.html";
         });
 
-        // ── Handle incoming voice_task param on dashboard ───────────────────────
-        // If dashboard.html reads ?voice_task=..., it can pre-fill the query field.
+        // ── Handle incoming query param on dashboard ───────────────────────
+        // If dashboard.html reads ?query=...&url=..., it pre-fills the fields.
         // This is handled on the dashboard side.
     </script>
 
