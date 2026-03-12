@@ -98,10 +98,6 @@
                     Back to Site
                     <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
                 </a>
-                <a href="dashboard.html"
-                    class="hidden md:flex px-4 py-1.5 rounded-full bg-white text-black font-bold text-[11px] font-mono tracking-tight hover:scale-105 transition-transform">
-                    DASHBOARD
-                </a>
             </div>
         </div>
     </nav>
@@ -275,7 +271,8 @@ python main.py</code></pre>
                                 </tr>
                                 <tr>
                                     <td class="px-6 py-4 font-mono text-xs text-white">TAVILY_API_KEY</td>
-                                    <td class="px-6 py-4 text-xs text-gray-400">Enables autonomous web search for Agentic Mode.</td>
+                                    <td class="px-6 py-4 text-xs text-gray-400">Enables autonomous web search for
+                                        Agentic Mode.</td>
                                     <td class="px-6 py-4 text-[10px] text-gray-600">Optional</td>
                                 </tr>
                             </tbody>
@@ -308,15 +305,20 @@ python main.py</code></pre>
                 <section id="agentic-mode" class="mb-20 scroll-mt-24">
                     <h2 class="text-2xl font-mono font-bold text-white mb-6">Agentic Mode (Nanobot)</h2>
                     <p class="text-gray-400 font-sans leading-relaxed mb-6">
-                        The ultimate autonomous experience powered by <span class="text-white font-mono">Nanobot</span>. 
-                        Instead of providing a specific URL, you describe a high-level goal (e.g. <i>"What are the top 3 trending AI models this week?"</i>). 
-                        The agent will autonomously use <b>Tavily Search</b> to find sources, navigate to those URLs, extract data, and synthesize a final response.
+                        The ultimate autonomous experience powered by <span class="text-white font-mono">Nanobot</span>.
+                        Instead of providing a specific URL, you describe a high-level goal (e.g. <i>"What are the top 3
+                            trending AI models this week?"</i>).
+                        The agent will autonomously use <b>Tavily Search</b> to find sources, navigate to those URLs,
+                        extract data, and synthesize a final response.
                     </p>
                     <div class="my-8 p-5 border border-cyan-500/30 rounded-lg bg-cyan-900/10 flex gap-4 items-start">
                         <span class="material-symbols-outlined text-cyan-400 text-xl shrink-0 mt-0.5">hub</span>
                         <div>
                             <h4 class="text-cyan-300 font-mono font-bold text-sm mb-1 mt-0">Native LLM Routing</h4>
-                            <p class="text-gray-400 text-sm m-0">Agentic mode completely bypasses Ollama and reads your native Nanobot configuration (<code class="text-cyan-200 bg-cyan-900/40 px-1 rounded">~/.nanobot/config.json</code>). It uses the exact model and provider you configured internally for Nanobot.</p>
+                            <p class="text-gray-400 text-sm m-0">Agentic mode completely bypasses Ollama and reads your
+                                native Nanobot configuration (<code
+                                    class="text-cyan-200 bg-cyan-900/40 px-1 rounded">~/.nanobot/config.json</code>). It
+                                uses the exact model and provider you configured internally for Nanobot.</p>
                         </div>
                     </div>
                 </section>
@@ -387,7 +389,8 @@ python main.py</code></pre>
                                     class="px-2 py-0.5 rounded bg-purple-500/10 text-purple-500 text-[10px] font-mono font-bold border border-purple-500/20">POST</span>
                                 <span class="font-mono text-sm text-white">/agentic/search</span>
                             </div>
-                            <p class="text-xs text-gray-500">Execute a goal-driven autonomous web search utilizing Nanobot tools.</p>
+                            <p class="text-xs text-gray-500">Execute a goal-driven autonomous web search utilizing
+                                Nanobot tools.</p>
                         </div>
                     </div>
                 </section>
@@ -436,16 +439,6 @@ python main.py</code></pre>
                 <!-- Next Page Link -->
                 <div class="flex justify-between items-center pt-12 border-t border-white/10">
                     <div></div>
-                    <a class="group flex flex-col items-end text-right border border-white/10 rounded-lg p-5 hover:border-white/30 hover:bg-white/5 transition-all w-48"
-                        href="dashboard.html">
-                        <span
-                            class="font-mono text-[10px] text-gray-500 mb-1 uppercase tracking-widest">Dashboard</span>
-                        <div class="flex items-center gap-2">
-                            <span class="font-mono font-bold text-white text-sm group-hover:text-white">Go to App</span>
-                            <span
-                                class="material-symbols-outlined text-white text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
-                        </div>
-                    </a>
                 </div>
             </div>
         </main>

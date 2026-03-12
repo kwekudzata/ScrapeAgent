@@ -175,6 +175,11 @@ async def serve_home():
     from fastapi.responses import FileResponse
     return FileResponse(os.path.join(frontend_path, "index.html"))
 
+@app.get("/docs.html")
+async def serve_docs():
+    from fastapi.responses import FileResponse
+    return FileResponse(os.path.join(frontend_path, "docs.html"))
+
 # ── Endpoints ────────────────────────────────────────────────────────────────
 
 
