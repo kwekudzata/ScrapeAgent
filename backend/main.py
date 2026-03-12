@@ -158,6 +158,7 @@ async def shutdown_event():
 # Mount frontend static files
 frontend_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
 app.mount("/static", StaticFiles(directory=frontend_path), name="static")
+app.mount("/images", StaticFiles(directory=os.path.join(frontend_path, "images")), name="images")
 
 # Serve specific HTML files at root for convenience
 @app.get("/dashboard.html")
