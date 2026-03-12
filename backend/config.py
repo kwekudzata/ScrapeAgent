@@ -45,5 +45,11 @@ class Settings:
     # Whisper (Voice-to-Text)
     WHISPER_MODEL: str = os.getenv("WHISPER_MODEL", "base")
 
+    # Nanobot Agentic Integration
+    # Nanobot Integration / Web Search
+    NANOBOT_WORKSPACE: str = os.getenv("NANOBOT_WORKSPACE", "./nanobot_workspace")
+    NANOBOT_MAX_ITERATIONS: int = int(os.getenv("NANOBOT_MAX_ITERATIONS", "20"))
+    TAVILY_API_KEY: str | None = os.getenv("TAVILY_API_KEY")
+
 
 settings = Settings()

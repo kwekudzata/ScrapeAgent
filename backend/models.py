@@ -149,3 +149,24 @@ class ChatResponse(BaseModel):
 
     reply: str
     model_used: str
+
+
+# ── Nanobot Agentic Models ──────────────────────────────────────────────────
+
+
+class AgenticGoalRequest(BaseModel):
+    """Request for goal-based agentic search."""
+
+    goal: str = Field(..., description="Natural language goal or question")
+    context: Optional[str] = Field(default=None, description="Additional context for the agent")
+    enable_search: bool = Field(default=True, description="Allow the agent to search the web")
+
+
+class AgenticResponse(BaseModel):
+    """Response from the agentic processing pipeline."""
+
+    answer: str = Field(..., description="Final answer from the agent")
+    steps: List[str] = Field(default_factory=list, description="Step-by-step actions the agent took")
+    sources: List[str] = Field(default_factory=list, description="URLs visited by the agent")
+    duration_ms: int = Field(default=0, description="Total processing time in milliseconds")
+    model_used: Optional[str] = Field(default=None, description="LLM model used")

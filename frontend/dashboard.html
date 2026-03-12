@@ -198,6 +198,13 @@
             class="material-icons-outlined text-gray-400 dark:text-gray-500 text-sm group-hover:text-orange-400">psychology</span>
           <span id="ai-status-text" class="text-xs font-mono text-gray-500 dark:text-gray-400">AI: off</span>
         </button>
+        <button id="btn-agentic-mode"
+          class="group flex items-center gap-2 bg-transparent hover:bg-surface-light dark:hover:bg-surface-dark px-3 py-1.5 rounded-full border border-dashed border-gray-300 dark:border-gray-700 hover:border-solid transition-all relative">
+          <span id="agentic-status-dot" class="w-2 h-2 rounded-full bg-gray-500 shrink-0"></span>
+          <span
+            class="material-icons-outlined text-gray-400 dark:text-gray-500 text-sm group-hover:text-cyan-400">hub</span>
+          <span id="agentic-status-text" class="text-xs font-mono text-gray-500 dark:text-gray-400">agent: off</span>
+        </button>
         <button id="btn-sms"
           class="group flex items-center gap-2 bg-transparent hover:bg-surface-light dark:hover:bg-surface-dark px-3 py-1.5 rounded-full border border-dashed border-gray-300 dark:border-gray-700 hover:border-solid transition-all relative">
           <span
@@ -281,6 +288,35 @@
             class="text-[10px] font-mono text-red-400 hover:text-red-300 transition-colors">Stop All</button>
         </div>
         <div id="dashboard-schedules-list" class="space-y-2"></div>
+      </div>
+
+      <!-- AGENT STEPS PANEL (shown when agentic results arrive) -->
+      <div id="agent-steps-panel" class="hidden w-full max-w-4xl mt-4">
+        <div
+          class="bg-surface-light dark:bg-surface-dark border border-cyan-500/20 rounded-xl overflow-hidden shadow-lg">
+          <button id="btn-toggle-steps"
+            class="w-full flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-border-dark hover:bg-gray-50 dark:hover:bg-black/40 transition-colors">
+            <div class="flex items-center gap-2">
+              <span class="material-icons-outlined text-cyan-400 text-sm">hub</span>
+              <h4 class="text-xs font-mono text-gray-400">Agent Steps</h4>
+              <span id="agent-step-count"
+                class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">0
+                steps</span>
+            </div>
+            <span id="steps-chevron" class="material-icons-outlined text-gray-500 text-sm transition-transform">expand_more</span>
+          </button>
+          <div id="agent-steps-list" class="p-4 max-h-60 overflow-y-auto space-y-2">
+          </div>
+        </div>
+      </div>
+
+      <!-- SOURCES LIST (shown when agentic results arrive) -->
+      <div id="agent-sources-panel" class="hidden w-full max-w-4xl mt-2">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="material-icons-outlined text-cyan-400 text-xs">language</span>
+          <h4 class="text-xs font-mono text-gray-400">Sources</h4>
+        </div>
+        <div id="agent-sources-list" class="flex flex-wrap gap-2"></div>
       </div>
 
       <!-- RESULTS CONTAINER (HIDDEN INITIALLY) -->
@@ -399,7 +435,7 @@
     </div>
   </main>
   <script>
-    const API_BASE = "http://localhost:8000";
+    const API_BASE = window.location.origin;
     let lastResult = null;
     let countdownInterval = null;
     let pollingInterval = null;
@@ -411,6 +447,7 @@
     let currentFormat = "json";
     let isRenderJs = false;
     let isAiMode = false;
+    let isAgenticMode = false;
     let smsNumber = "";
     let deliveryMethod = "sms";
     let scheduleInterval = "";
@@ -521,6 +558,68 @@
       }
     });
 
+    // --- Agentic Mode Toggle ---
+    const btnAgenticMode = document.getElementById("btn-agentic-mode");
+    const agenticDot = document.getElementById("agentic-status-dot");
+    const agenticText = document.getElementById("agentic-status-text");
+    const urlInputWrapper = urlInput.closest('.group');
+    const scrapeBtn = document.getElementById("btn-auto-mode");
+    const originalBtnHTML = scrapeBtn.innerHTML;
+
+    btnAgenticMode.addEventListener("click", async () => {
+      isAgenticMode = !isAgenticMode;
+      if (isAgenticMode) {
+        btnAgenticMode.classList.add("bg-cyan-50", "dark:bg-cyan-900/20", "border-cyan-300", "dark:border-cyan-700", "border-solid");
+        btnAgenticMode.classList.remove("border-dashed");
+        agenticText.textContent = "agent: on";
+        agenticText.classList.add("text-cyan-400");
+
+        // Hide URL input, change placeholder & button
+        urlInputWrapper.classList.add("hidden");
+        queryInput.placeholder = "Describe your goal...";
+        scrapeBtn.innerHTML = '<span class="material-icons-outlined text-cyan-600 text-base">hub</span> \ud83e\udde0 Go Agent';
+
+        // Check bridge status
+        try {
+          const res = await fetch(`${API_BASE}/agentic/status`);
+          const data = await res.json();
+          if (data.ready) {
+            agenticDot.className = "w-2 h-2 rounded-full bg-cyan-400 shrink-0";
+            setSystemStatus(`Agent ready \u2022 ${(data.tools || []).length} tools \u2022 ${data.model || 'unknown'}`);
+          } else {
+            agenticDot.className = "w-2 h-2 rounded-full bg-red-500 shrink-0";
+            setSystemStatus(`Agent unavailable: ${data.error || 'bridge not initialized'}`);
+          }
+        } catch {
+          agenticDot.className = "w-2 h-2 rounded-full bg-red-500 shrink-0";
+          setSystemStatus("Agent bridge offline");
+        }
+      } else {
+        btnAgenticMode.classList.remove("bg-cyan-50", "dark:bg-cyan-900/20", "border-cyan-300", "dark:border-cyan-700", "border-solid");
+        btnAgenticMode.classList.add("border-dashed");
+        agenticText.textContent = "agent: off";
+        agenticText.classList.remove("text-cyan-400");
+        agenticDot.className = "w-2 h-2 rounded-full bg-gray-500 shrink-0";
+
+        // Restore URL input, placeholder & button
+        urlInputWrapper.classList.remove("hidden");
+        queryInput.placeholder = "what should I extract?";
+        scrapeBtn.innerHTML = originalBtnHTML;
+
+        // Hide agent panels
+        document.getElementById("agent-steps-panel").classList.add("hidden");
+        document.getElementById("agent-sources-panel").classList.add("hidden");
+      }
+    });
+
+    // --- Agent Steps toggle ---
+    document.getElementById("btn-toggle-steps").addEventListener("click", () => {
+      const list = document.getElementById("agent-steps-list");
+      const chevron = document.getElementById("steps-chevron");
+      list.classList.toggle("hidden");
+      chevron.style.transform = list.classList.contains("hidden") ? "rotate(-90deg)" : "";
+    });
+
     async function checkOllamaStatus() {
       try {
         const res = await fetch(`${API_BASE}/api/ollama/status`);
@@ -560,7 +659,13 @@
     });
 
     // --- Scrape Logic ---
-    document.getElementById("btn-auto-mode").addEventListener("click", submitScrape);
+    document.getElementById("btn-auto-mode").addEventListener("click", () => {
+      if (isAgenticMode) {
+        submitAgenticSearch();
+      } else {
+        submitScrape();
+      }
+    });
 
     async function submitScrape() {
       let url = urlInput.value.trim();
@@ -632,6 +737,110 @@
         btnAuthMode.style.pointerEvents = "auto";
         btnAuthMode.style.opacity = "1";
       }
+    }
+
+    // --- Agentic Search Logic ---
+    async function submitAgenticSearch() {
+      const goal = queryInput.value.trim();
+      if (!goal) return setSystemStatus("Error: Describe your goal");
+
+      setSystemStatus("\ud83e\udde0 Agent is thinking... This may take a moment.", true);
+      scrapeBtn.style.pointerEvents = "none";
+      scrapeBtn.style.opacity = "0.7";
+
+      // Hide old agent panels
+      document.getElementById("agent-steps-panel").classList.add("hidden");
+      document.getElementById("agent-sources-panel").classList.add("hidden");
+
+      try {
+        const res = await fetch(`${API_BASE}/agentic/search`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ goal })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+
+        // Display the answer in the results container
+        displayAgenticResult(data);
+
+        // Show agent steps
+        if (data.steps && data.steps.length > 0) {
+          showAgentSteps(data.steps);
+        }
+
+        // Show sources
+        if (data.sources && data.sources.length > 0) {
+          showAgentSources(data.sources);
+        }
+
+        // Show model badge
+        const badge = document.getElementById("result-model-badge");
+        if (data.model_used) {
+          badge.textContent = `\ud83e\udde0 ${data.model_used}`;
+          badge.classList.remove("hidden");
+        }
+
+        const durationSec = (data.duration_ms / 1000).toFixed(1);
+        setSystemStatus(`Agent complete \u2022 ${data.steps?.length || 0} steps \u2022 ${durationSec}s`);
+      } catch (err) {
+        setSystemStatus(err.message || "Agent failed");
+      } finally {
+        scrapeBtn.style.pointerEvents = "auto";
+        scrapeBtn.style.opacity = "1";
+      }
+    }
+
+    function displayAgenticResult(data) {
+      lastResult = data;
+      const resContainer = document.getElementById("results-container");
+      resContainer.classList.remove("hidden");
+      const out = document.getElementById("result-output");
+      out.innerHTML = escapeHtml(data.answer || "No answer returned.");
+
+      // Save context for chat
+      if (data.answer) lastScrapedContext = data.answer;
+      document.getElementById("chat-panel").classList.remove("hidden");
+    }
+
+    function showAgentSteps(steps) {
+      const panel = document.getElementById("agent-steps-panel");
+      const list = document.getElementById("agent-steps-list");
+      const countBadge = document.getElementById("agent-step-count");
+
+      panel.classList.remove("hidden");
+      countBadge.textContent = `${steps.length} step${steps.length !== 1 ? 's' : ''}`;
+
+      list.innerHTML = steps.map((step, i) => {
+        const isTool = step.startsWith('\ud83d\udd27');
+        const icon = isTool ? 'build' : 'chat_bubble_outline';
+        const borderColor = isTool ? 'border-cyan-500/20' : 'border-gray-700';
+        const textColor = isTool ? 'text-cyan-300' : 'text-gray-300';
+        return `
+          <div class="flex items-start gap-2 px-3 py-2 rounded-lg border ${borderColor} bg-black/20">
+            <span class="material-icons-outlined ${isTool ? 'text-cyan-400' : 'text-gray-500'} text-xs mt-0.5" style="font-size:14px">${icon}</span>
+            <span class="text-xs font-mono ${textColor} leading-relaxed">${escapeHtml(step)}</span>
+          </div>`;
+      }).join('');
+
+      // Ensure list is visible
+      list.classList.remove("hidden");
+      document.getElementById("steps-chevron").style.transform = "";
+    }
+
+    function showAgentSources(sources) {
+      const panel = document.getElementById("agent-sources-panel");
+      const list = document.getElementById("agent-sources-list");
+
+      panel.classList.remove("hidden");
+      list.innerHTML = sources.map(url => {
+        let host = url;
+        try { host = new URL(url).hostname; } catch {}
+        return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-[11px] font-mono hover:bg-cyan-500/20 transition-colors">
+          <span class="material-icons-outlined" style="font-size:12px">open_in_new</span>${escapeHtml(host)}
+        </a>`;
+      }).join('');
     }
 
     // --- Scheduling Logic ---

@@ -139,6 +139,10 @@
                         </li>
                         <li>
                             <a class="nav-link font-mono text-sm text-gray-400 hover:text-white transition-colors block pl-4"
+                                href="#agentic-mode">Agentic Mode (Nanobot)</a>
+                        </li>
+                        <li>
+                            <a class="nav-link font-mono text-sm text-gray-400 hover:text-white transition-colors block pl-4"
                                 href="#scheduling">Scheduling</a>
                         </li>
                         <li>
@@ -269,6 +273,11 @@ python main.py</code></pre>
                                     <td class="px-6 py-4 text-xs text-gray-400">Connection for automated schedules.</td>
                                     <td class="px-6 py-4 text-[10px] text-gray-600">redis://localhost</td>
                                 </tr>
+                                <tr>
+                                    <td class="px-6 py-4 font-mono text-xs text-white">TAVILY_API_KEY</td>
+                                    <td class="px-6 py-4 text-xs text-gray-400">Enables autonomous web search for Agentic Mode.</td>
+                                    <td class="px-6 py-4 text-[10px] text-gray-600">Optional</td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -291,6 +300,23 @@ python main.py</code></pre>
                             <p class="text-gray-400 text-sm m-0">The agent analyzes the DOM structure, identifies the
                                 relevant data nodes, and transforms them into your requested structured format (JSON or
                                 Markdown).</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Agentic Mode -->
+                <section id="agentic-mode" class="mb-20 scroll-mt-24">
+                    <h2 class="text-2xl font-mono font-bold text-white mb-6">Agentic Mode (Nanobot)</h2>
+                    <p class="text-gray-400 font-sans leading-relaxed mb-6">
+                        The ultimate autonomous experience powered by <span class="text-white font-mono">Nanobot</span>. 
+                        Instead of providing a specific URL, you describe a high-level goal (e.g. <i>"What are the top 3 trending AI models this week?"</i>). 
+                        The agent will autonomously use <b>Tavily Search</b> to find sources, navigate to those URLs, extract data, and synthesize a final response.
+                    </p>
+                    <div class="my-8 p-5 border border-cyan-500/30 rounded-lg bg-cyan-900/10 flex gap-4 items-start">
+                        <span class="material-symbols-outlined text-cyan-400 text-xl shrink-0 mt-0.5">hub</span>
+                        <div>
+                            <h4 class="text-cyan-300 font-mono font-bold text-sm mb-1 mt-0">Native LLM Routing</h4>
+                            <p class="text-gray-400 text-sm m-0">Agentic mode completely bypasses Ollama and reads your native Nanobot configuration (<code class="text-cyan-200 bg-cyan-900/40 px-1 rounded">~/.nanobot/config.json</code>). It uses the exact model and provider you configured internally for Nanobot.</p>
                         </div>
                     </div>
                 </section>
@@ -354,6 +380,14 @@ python main.py</code></pre>
                                 <span class="font-mono text-sm text-white">/api/history</span>
                             </div>
                             <p class="text-xs text-gray-500">Retrieve paginated history items.</p>
+                        </div>
+                        <div class="p-4 rounded-xl border border-white/10 bg-white/5">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span
+                                    class="px-2 py-0.5 rounded bg-purple-500/10 text-purple-500 text-[10px] font-mono font-bold border border-purple-500/20">POST</span>
+                                <span class="font-mono text-sm text-white">/agentic/search</span>
+                            </div>
+                            <p class="text-xs text-gray-500">Execute a goal-driven autonomous web search utilizing Nanobot tools.</p>
                         </div>
                     </div>
                 </section>

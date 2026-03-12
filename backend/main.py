@@ -23,12 +23,15 @@ import time
 from fastapi import FastAPI, HTTPException, Query, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
+from fastapi.staticfiles import StaticFiles
+
 
 from config import settings
 from models import (
     OutputFormat, ScrapeRequest, ScrapeResponse,
     ScheduleRequest, ScheduleSummary,
     IntelligentScrapeRequest, ChatRequest, ChatResponse,
+    AgenticGoalRequest, AgenticResponse,
 )
 from scheduler import schedule_manager
 from scraper import scrape, scrape_intelligent
@@ -38,6 +41,7 @@ from queue_manager import queue_manager
 from history import history_manager
 from sms import send_message
 import threading
+from nanobot_bridge import NanobotBridge
 
 # Global variable for automation task
 automation_task: asyncio.Task | None = None
@@ -121,6 +125,9 @@ app.add_middleware(
 # Global LLM agent instance
 ollama_agent = OllamaAgent()
 
+# Global Nanobot bridge instance
+nanobot_bridge = NanobotBridge()
+
 
 @app.on_event("startup")
 async def startup_event():
@@ -132,11 +139,41 @@ async def startup_event():
     else:
         logger.warning("Ollama not available — LLM features will be disabled")
 
+    # Initialize Nanobot bridge (non-blocking)
+    try:
+        await nanobot_bridge.initialize()
+        if nanobot_bridge.is_ready:
+            logger.info("Nanobot bridge ready")
+        else:
+            logger.warning("Nanobot bridge failed: %s", nanobot_bridge.error)
+    except Exception as exc:
+        logger.warning("Nanobot bridge init error: %s", exc)
+
 
 @app.on_event("shutdown")
 async def shutdown_event():
     schedule_manager.shutdown()
 
+
+# Mount frontend static files
+frontend_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
+app.mount("/static", StaticFiles(directory=frontend_path), name="static")
+
+# Serve specific HTML files at root for convenience
+@app.get("/dashboard.html")
+async def serve_dashboard():
+    from fastapi.responses import FileResponse
+    return FileResponse(os.path.join(frontend_path, "dashboard.html"))
+
+@app.get("/voiceUI.html")
+async def serve_voice_ui():
+    from fastapi.responses import FileResponse
+    return FileResponse(os.path.join(frontend_path, "voiceUI.html"))
+
+@app.get("/index.html")
+async def serve_home():
+    from fastapi.responses import FileResponse
+    return FileResponse(os.path.join(frontend_path, "index.html"))
 
 # ── Endpoints ────────────────────────────────────────────────────────────────
 
@@ -454,6 +491,53 @@ async def transcribe_audio(
             os.unlink(tmp.name)
         except OSError:
             pass
+
+
+# ── Nanobot Agentic Endpoints ───────────────────────────────────────────────
+
+
+@app.get("/agentic/status")
+async def agentic_status():
+    """Check if the Nanobot agentic bridge is ready."""
+    return nanobot_bridge.get_status()
+
+
+@app.post("/agentic/search", response_model=AgenticResponse)
+async def agentic_search(request: AgenticGoalRequest):
+    """Goal-based agentic search — no URL needed."""
+    logger.info(f"Agentic search: {request.goal!r}")
+
+    if not nanobot_bridge.is_ready:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Agentic mode unavailable: {nanobot_bridge.error or 'bridge not initialized'}",
+        )
+
+    result = await nanobot_bridge.process_goal(
+        goal=request.goal,
+        context=request.context,
+    )
+
+    return AgenticResponse(**result)
+
+
+@app.post("/agentic/chat", response_model=AgenticResponse)
+async def agentic_chat(request: AgenticGoalRequest):
+    """Interactive agentic chat — conversational with tool use."""
+    logger.info(f"Agentic chat: {request.goal!r}")
+
+    if not nanobot_bridge.is_ready:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Agentic mode unavailable: {nanobot_bridge.error or 'bridge not initialized'}",
+        )
+
+    result = await nanobot_bridge.process_goal(
+        goal=request.goal,
+        context=request.context,
+    )
+
+    return AgenticResponse(**result)
 
 
 # ── Run ──────────────────────────────────────────────────────────────────────

@@ -12,6 +12,7 @@ A full-stack AI-powered web scraping agent with a clean, developer-aesthetic UI.
 
 - **URL Scraping** — Visit any website and extract content
 - **Query-Based Extraction** — Describe what you want; the agent finds matching content
+- **🧠 Agentic Mode (Nanobot)** — Autonomous web research. Give it a goal (e.g., "Trending AI news") and the agent uses Tavily to search the web, reads pages, and orchestrates the extraction natively.
 - **Multiple Output Formats** — JSON, Markdown, or plain text
 - **🎤 Voice Input (Whisper)** — Speak your task; OpenAI Whisper transcribes it and auto-fills the input field. Selectable models: tiny, base, small, medium, large
 - **🤖 Ollama LLM Integration** — LLM-enhanced scraping and a chat interface for discussing scraped data. Auto-falls back to rule-based extraction when Ollama is unavailable
@@ -36,6 +37,7 @@ ScrapeAgent/
 │   ├── main.py              # FastAPI entry point & API routes
 │   ├── scraper.py           # BeautifulSoup scraping engine
 │   ├── llm_agent.py         # Ollama LLM integration
+│   ├── nanobot_bridge.py    # Integrates Nanobot AgentLoop & Custom Tools
 │   ├── scheduler.py         # APScheduler-based recurring scrapes
 │   ├── rate_limiter.py      # Token-bucket rate limiter + robots.txt
 │   ├── queue_manager.py     # Async request queue
@@ -75,7 +77,9 @@ cd "https://github.com/kwekudzata/ScrapeAgent"
 copy .env.example backend\.env
 ```
 
-Edit `backend/.env` if you want to change rate limits, port, etc.
+Edit `backend/.env` to include your API keys. For **Agentic Mode**, you must configure:
+- Your `TAVILY_API_KEY` (for web search)
+- You must have Nanobot initialized on your machine (`nanobot onboard`). The bridge reads your LLM configuration directly from `~/.nanobot/config.json`.
 
 ### 3. Install Python dependencies
 
@@ -139,6 +143,14 @@ Then visit **http://localhost:3000**.
 | `POST` | `/api/scrape/intelligent` | LLM-enhanced scraping (auto-fallback)    |
 | `POST` | `/api/chat`               | Chat with the LLM about scraped data     |
 
+### Agentic Mode (Nanobot)
+
+| Method | Endpoint                  | Description                              |
+| ------ | ------------------------- | ---------------------------------------- |
+| `GET`  | `/agentic/status`         | Check bridge/LLM/tool status             |
+| `POST` | `/agentic/search`         | Execute an autonomous goal-driven search |
+| `POST` | `/agentic/chat`           | Chat about the agent's findings          |
+
 ### Scheduling
 
 | Method   | Endpoint                            | Description              |
@@ -181,6 +193,9 @@ curl -X POST http://localhost:8000/api/transcribe \
 | `RATE_LIMIT_REQUESTS`  | `10`                         | Max requests per period per domain |
 | `RATE_LIMIT_PERIOD`    | `60`                         | Rate limit period in seconds       |
 | `MAX_CONCURRENT`       | `5`                          | Max concurrent scrape requests     |
+| `TAVILY_API_KEY`       | —                            | Tavily API Key for Agentic search  |
+| `NANOBOT_WORKSPACE`    | `./nanobot_workspace`        | Workspace for Agent data/memory    |
+| `NANOBOT_MAX_ITERATIONS`| `20`                        | Max loops for the agent            |
 | `HISTORY_FILE`         | `history.json`               | Path to history storage file       |
 | `HOST`                 | `0.0.0.0`                    | Server bind host                   |
 | `PORT`                 | `8000`                       | Server bind port                   |
