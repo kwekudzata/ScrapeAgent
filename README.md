@@ -1,6 +1,8 @@
 # 🌐 AI Web Scraping Agent
 
-A full-stack AI-powered web scraping agent with a clean, developer-aesthetic UI. Enter any URL, describe what you're looking for, and get structured results back as JSON, Markdown, or plain text. Supports voice input via Whisper, LLM-enhanced scraping via Ollama, scheduled scraping, and SMS/WhatsApp alerts.
+A full-stack AI-powered web scraping agent with a clean, developer-first aesthetic. Enter a specific URL for targeted data extraction, or provide an open-ended goal and let the native Nanobot Agentic Orchestration take over. In Agentic Mode, the system autonomously searches the web via Tavily, dynamically selects the right tools (Playwright rendering vs. fast extraction), navigates pages, and synthesizes final answers using your preferred local or cloud LLMs.
+
+Get structured results back as JSON, Markdown, or plain text. Fully supports voice input via Whisper, scheduled recurring scrapes, and SMS/WhatsApp delivery alerts.
 
 ![Dark Theme](https://img.shields.io/badge/theme-dark-0d1117?style=flat-square)
 ![Python](https://img.shields.io/badge/python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)
