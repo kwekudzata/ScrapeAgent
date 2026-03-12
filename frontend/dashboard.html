@@ -101,18 +101,18 @@
       </button>
     </div>
     <div class="hidden md:flex flex-col items-center gap-4">
-      <button
-        class="p-3 rounded-lg hover:bg-gray-200 dark:hover:bg-surface-dark text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors group relative">
+      <div id="btn-donate-mobile"
+        class="p-3 rounded-lg hover:bg-gray-200 dark:hover:bg-surface-dark text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors group relative cursor-pointer">
         <span class="material-icons-outlined">favorite_border</span>
         <span
           class="absolute left-14 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">Donate</span>
-      </button>
-      <button
-        class="p-3 rounded-lg hover:bg-gray-200 dark:hover:bg-surface-dark text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors group relative">
+      </div>
+      <div id="btn-about-mobile"
+        class="p-3 rounded-lg hover:bg-gray-200 dark:hover:bg-surface-dark text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors group relative cursor-pointer">
         <span class="material-icons-outlined">info</span>
         <span
           class="absolute left-14 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">About</span>
-      </button>
+      </div>
     </div>
   </aside>
   <main
@@ -138,17 +138,16 @@
         <span class="material-icons-outlined text-lg">download</span>
       </button>
     </div>
-    <div class="w-full max-w-3xl flex flex-col items-center gap-8 z-10">
-      <h1 class="text-lg font-mono font-bold text-gray-900 dark:text-white tracking-tight">ScrapeAgent</h1>
+    <div class="w-full max-w-3xl flex flex-col items-center gap-8 z-10 mt-16 md:mt-24">
       <div class="w-full relative group">
         <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none">
           <span
             class="material-icons-outlined text-gray-400 dark:text-gray-500 group-focus-within:text-black dark:group-focus-within:text-white transition-colors">link</span>
         </div>
         <input id="url-input"
-          class="w-full bg-surface-light dark:bg-black border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-gray-100 font-mono text-sm md:text-base rounded-full py-4 pl-12 pr-14 md:pr-32 focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:border-transparent outline-none transition-all shadow-sm placeholder-gray-500"
+          class="w-full bg-surface-light dark:bg-black border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-gray-100 font-mono text-sm md:text-base rounded-full py-4 pl-12 pr-4 md:pr-32 focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:border-transparent outline-none transition-all shadow-sm placeholder-gray-500"
           placeholder="paste the link here" type="text" />
-        <div class="absolute inset-y-1 right-1">
+        <div class="hidden md:block absolute inset-y-1 right-1">
           <button id="paste-url-btn"
             class="h-full px-4 md:px-6 rounded-full bg-gray-200 dark:bg-surface-dark hover:bg-gray-300 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-200 font-medium text-sm transition-colors flex items-center gap-2">
             <span class="material-icons-outlined text-sm">content_paste</span>
@@ -162,8 +161,16 @@
             class="material-icons-outlined text-gray-400 dark:text-gray-500 group-focus-within:text-black dark:group-focus-within:text-white transition-colors">search</span>
         </div>
         <input id="query-input"
-          class="w-full bg-surface-light dark:bg-black border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-gray-100 font-mono text-sm md:text-base rounded-full py-4 pl-12 pr-6 focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:border-transparent outline-none transition-all shadow-sm placeholder-gray-500"
+          class="w-full bg-surface-light dark:bg-black border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-gray-100 font-mono text-sm md:text-base rounded-full py-4 pl-12 pr-4 md:pr-6 focus:ring-2 focus:ring-gray-400 dark:focus:ring-gray-500 focus:border-transparent outline-none transition-all shadow-sm placeholder-gray-500"
           placeholder="what should I extract?" type="text" />
+      </div>
+
+      <div class="w-full md:hidden flex justify-end -mt-2">
+        <button id="paste-url-btn-mobile"
+          class="px-4 py-2 rounded-full bg-gray-200 dark:bg-surface-dark hover:bg-gray-300 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-200 font-medium text-xs transition-colors flex items-center gap-2 shadow-sm">
+          <span class="material-icons-outlined text-sm">content_paste</span>
+          <span>paste clipboard</span>
+        </button>
       </div>
       <!-- SCRAPE BUTTON (full width) -->
       <div class="w-full">
@@ -303,7 +310,8 @@
                 class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">0
                 steps</span>
             </div>
-            <span id="steps-chevron" class="material-icons-outlined text-gray-500 text-sm transition-transform">expand_more</span>
+            <span id="steps-chevron"
+              class="material-icons-outlined text-gray-500 text-sm transition-transform">expand_more</span>
           </button>
           <div id="agent-steps-list" class="p-4 max-h-60 overflow-y-auto space-y-2">
           </div>
@@ -475,11 +483,11 @@
     const statusPanel = document.getElementById("system-status-panel");
     const statusLabel = document.getElementById("system-status-label");
 
-    function setSystemStatus(message, loading = false) {
+    function setSystemStatus(message, loading = false, forceRed = false) {
       sysText.textContent = message;
       if (loading) {
         sysDot.className = "w-2 h-2 rounded-full bg-yellow-500 animate-pulse shrink-0";
-      } else if (message.toLowerCase().includes("fail") || message.toLowerCase().includes("error")) {
+      } else if (forceRed || message.toLowerCase().includes("fail") || message.toLowerCase().includes("error") || message.toLowerCase().includes("offline")) {
         sysDot.className = "w-2 h-2 rounded-full bg-red-500 shrink-0";
       } else {
         sysDot.className = "w-2 h-2 rounded-full bg-green-500 shrink-0";
@@ -504,7 +512,7 @@
 
     function expandStatusPanel() {
       statusPanel.classList.add("p-4", "md:w-80");
-      statusPanel.classList.remove("py-2", "px-3", "md:w-auto");
+      statusPanel.classList.remove("py-2", "px-3", "md:w-auto", "w-auto");
       sysText.classList.remove("hidden");
       statusLabel.classList.remove("hidden");
       // Reset collapse timer
@@ -629,11 +637,11 @@
           setSystemStatus(`AI connected: ${data.active_model}`);
         } else {
           aiDot.className = "w-2 h-2 rounded-full bg-red-500 shrink-0";
-          setSystemStatus("AI offline — will use rule-based extraction");
+          setSystemStatus("Ollama offline — will use rule-based extract", false, true);
         }
       } catch {
         aiDot.className = "w-2 h-2 rounded-full bg-red-500 shrink-0";
-        setSystemStatus("AI offline — will use rule-based extraction");
+        setSystemStatus("Ollama offline — will use rule-based extract", false, true);
       }
     }
 
@@ -835,7 +843,7 @@
       panel.classList.remove("hidden");
       list.innerHTML = sources.map(url => {
         let host = url;
-        try { host = new URL(url).hostname; } catch {}
+        try { host = new URL(url).hostname; } catch { }
         return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-[11px] font-mono hover:bg-cyan-500/20 transition-colors">
           <span class="material-icons-outlined" style="font-size:12px">open_in_new</span>${escapeHtml(host)}
@@ -1093,6 +1101,13 @@
     });
 
     document.getElementById("paste-url-btn").addEventListener("click", async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        document.getElementById("url-input").value = text;
+      } catch { }
+    });
+
+    document.getElementById("paste-url-btn-mobile").addEventListener("click", async () => {
       try {
         const text = await navigator.clipboard.readText();
         document.getElementById("url-input").value = text;

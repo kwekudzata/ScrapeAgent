@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html class="dark" lang="en">
 
 <head>
@@ -103,23 +103,35 @@
             <div class="flex items-center gap-4 md:gap-8">
                 <a href="index.html" class="text-sm text-gray-400 hover:text-white transition-colors">home</a>
                 <a href="docs.html" class="text-sm text-gray-400 hover:text-white transition-colors">docs</a>
-                <a href="dashboard.html" class="text-sm text-gray-400 hover:text-white transition-colors">dashboard</a>
             </div>
         </div>
     </nav>
     <main class="flex-1 flex flex-col items-center pt-32 pb-20 px-6 relative">
-        <div class="mb-8 animate-fade-in-up">
+        <div class="mb-4 animate-fade-in-up">
             <div
                 class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm">
                 <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
                 <span class="font-mono text-xs text-gray-400 tracking-wide">the developer-first scraping agent</span>
             </div>
         </div>
+        <div class="mb-8 animate-fade-in-up" style="animation-delay: 0.1s;">
+            <div
+                class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 backdrop-blur-sm">
+                <span class="material-symbols-outlined text-cyan-400 text-sm">hub</span>
+                <span class="font-mono text-xs text-cyan-300 font-bold tracking-wide">NEW: Nanobot Agentic Mode with
+                    Tavily Search</span>
+            </div>
+        </div>
 
         <h1
-            class="text-4xl md:text-6xl font-mono font-bold text-center text-white tracking-tight mb-10 max-w-3xl leading-tight">
+            class="text-4xl md:text-6xl font-mono font-bold text-center text-white tracking-tight mb-6 max-w-3xl leading-tight">
             scrape any site with precision.
         </h1>
+        <p class="text-lg text-gray-400 font-sans text-center max-w-2xl mb-10 leading-relaxed">
+            Provide a URL for targeted data extraction, or give it a high-level goal and let our autonomous <span
+                class="text-white font-mono bg-white/10 px-1 rounded">Nanobot Agent</span> search the web, read pages,
+            and synthesize answers for you.
+        </p>
         <div class="flex flex-col sm:flex-row items-center gap-4 mb-20">
             <a href="dashboard.html"
                 class="h-12 px-8 rounded-full bg-white text-black font-medium text-sm hover:scale-105 transition-transform duration-200 flex items-center justify-center">
@@ -141,9 +153,9 @@
                     <div class="w-2.5 h-2.5 rounded-full bg-yellow-400/90"></div>
                     <div class="w-2.5 h-2.5 rounded-full bg-green-500/90"></div>
                 </div>
-                <div class="relative bg-black/40 group/image overflow-hidden">
+                <div class="relative group/image overflow-hidden rounded-b-xl">
                     <a href="dashboard.html" class="block relative">
-                        <img src="images/hero.png" alt="ScrapeAgent Dashboard"
+                        <img src="images/newhero.png" alt="ScrapeAgent Dashboard"
                             class="w-full h-auto object-cover transition-all duration-700 group-hover/image:scale-[1.02]">
                         <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3">
                             <div
@@ -162,6 +174,51 @@
             <div class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-white/5 bg-white/5">
                 <span class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></span>
                 <span class="font-mono text-sm text-gray-400">Success stories coming soon...</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 px-6 bg-black border-t border-white/5">
+        <div class="max-w-6xl mx-auto flex flex-col lg:flex-row-reverse gap-16 items-center">
+            <div class="flex-1 space-y-6">
+                <div
+                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10">
+                    <span class="material-symbols-outlined text-cyan-400 text-sm">precision_manufacturing</span>
+                    <span class="font-mono text-xs text-cyan-300 font-bold tracking-wide">Nanobot Orchestration</span>
+                </div>
+                <h2 class="text-3xl md:text-5xl font-mono font-bold tracking-tight text-white mb-4">the agentic<br>web
+                    framework.</h2>
+                <p class="text-base text-gray-400 leading-relaxed font-sans max-w-lg mb-4">
+                    ScrapeAgent natively integrates with <span class="text-white font-mono">Nanobot</span>, bringing
+                    true autonomous goal-driven behavior to web scraping.
+                </p>
+                <ul class="space-y-4 font-sans text-sm text-gray-400">
+                    <li class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-cyan-500 text-[20px] shrink-0">search</span>
+                        <span><b>Tavily Search:</b> The agent autonomously discovers source materials without you
+                            providing explicit URLs.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-green-500 text-[20px] shrink-0">memory</span>
+                        <span><b>Native LLM Routing:</b> Hooks directly into your existing `~/.nanobot/config.json` to
+                            leverage your preferred OpenRouter or local Nvidia models.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-purple-500 text-[20px] shrink-0">tools_wrench</span>
+                        <span><b>Dynamic Tool Usage:</b> Nanobot dynamically chooses between lightweight extraction,
+                            deep Playwright JS rendering, or summarization based on the obstacle in front of it.</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="flex-1 w-full relative">
+                <div
+                    class="absolute -inset-0.5 bg-gradient-to-tr from-cyan-500/20 to-purple-500/20 rounded-xl opacity-50 blur-xl pointer-events-none">
+                </div>
+                <div class="relative bg-black rounded-xl border border-white/10 overflow-hidden shadow-2xl h-full min-h-[400px] flex flex-col justify-end p-8"
+                    style="background-image: radial-gradient(circle at top right, rgba(6,182,212,0.1), transparent 40%);">
+                    <pre
+                        class="font-mono text-sm text-gray-300 leading-relaxed"><span class="text-cyan-400">AgentLoop</span>(<br>  provider=<span class="text-green-400">"nvidia/nemotron-nano-12b-v2"</span>,<br>  tools=[<br>    TavilySearchTool(),<br>    PlaywrightScrapeTool(),<br>    ExtractDataTool()<br>  ]<br>).<span class="text-yellow-400">execute</span>(<br>  <span class="text-orange-300">"Find the top 3 trending AI models"</span><br>)</pre>
+                </div>
             </div>
         </div>
     </section>
