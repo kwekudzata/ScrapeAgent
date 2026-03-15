@@ -171,16 +171,7 @@ async def serve_voice_ui():
     from fastapi.responses import FileResponse
     return FileResponse(os.path.join(frontend_path, "voiceUI.html"))
 
-@app.get("/index.html")
-async def serve_home():
-    from fastapi.responses import FileResponse
-    return FileResponse(os.path.join(frontend_path, "index.html"))
 
-@app.get("/docs.html")
-@app.get("/docs")
-async def serve_docs():
-    from fastapi.responses import FileResponse
-    return FileResponse(os.path.join(frontend_path, "docs.html"))
 
 # ── Endpoints ────────────────────────────────────────────────────────────────
 

@@ -49,10 +49,8 @@ ScrapeAgent/
 │   ├── config.py            # Environment-based settings
 │   └── requirements.txt     # Python dependencies
 ├── frontend/
-│   ├── index.html           # Landing page
 │   ├── dashboard.html       # Main scraping dashboard
 │   ├── voiceUI.html         # Voice input dashboard (Whisper)
-│   └── docs.html            # API documentation page
 ├── .env.example             # Environment variable template
 └── README.md                # This file.
 ```
@@ -101,7 +99,7 @@ The API will be running at **http://localhost:8000**. Visit http://localhost:800
 
 ### 5. Open the frontend
 
-Open `frontend/index.html` in your browser. You can either:
+Open `frontend/dashboard.html` in your browser. You can either:
 
 - **Double-click** the file to open it directly, or
 - **Serve it** with a simple HTTP server:
@@ -235,7 +233,7 @@ curl -X POST http://localhost:8000/api/transcribe \
 
 1. Push the `frontend/` directory to a Git repository
 2. Deploy as a **static site** on [Vercel](https://vercel.com) or [Netlify](https://netlify.com)
-3. Update the `API_BASE` constant in `index.html` to point to your deployed backend URL
+3. Update the `API_BASE` constant in your frontend HTML files to point to your deployed backend URL
 
 ---
 
