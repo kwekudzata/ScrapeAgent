@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 # Nanobot package discovery — add the Nanobot repo to sys.path so imports work
 # without requiring a pip install.
 # ---------------------------------------------------------------------------
-_NANOBOT_ROOT = Path(r"C:\Users\obuba\Documents\All Projects\Nanobot Folder\nanobot")
+_NANOBOT_ROOT = Path(settings.NANOBOT_ROOT) if settings.NANOBOT_ROOT else None
 
 
 # ── The Bridge ──────────────────────────────────────────────────────────────
@@ -52,8 +52,14 @@ class NanobotBridge:
         """
         try:
             # --- Lazy imports (Nanobot + deps) ---
-            if str(_NANOBOT_ROOT) not in sys.path:
-                sys.path.insert(0, str(_NANOBOT_ROOT))
+            if _NANOBOT_ROOT is None:
+                raise RuntimeError(
+                    "NANOBOT_ROOT not configured. Set the NANOBOT_ROOT environment variable "
+                    "to the path of your Nanobot installation."
+                )
+            nanobot_path = str(_NANOBOT_ROOT)
+            if nanobot_path not in sys.path:
+                sys.path.insert(0, nanobot_path)
 
             from nanobot.agent.loop import AgentLoop
             from nanobot.agent.tools.base import Tool

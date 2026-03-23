@@ -47,6 +47,7 @@ class Settings:
 
     # Nanobot Agentic Integration
     # Nanobot Integration / Web Search
+    NANOBOT_ROOT: str = os.getenv("NANOBOT_ROOT", "")
     NANOBOT_WORKSPACE: str = os.getenv("NANOBOT_WORKSPACE", "./nanobot_workspace")
     NANOBOT_MAX_ITERATIONS: int = int(os.getenv("NANOBOT_MAX_ITERATIONS", "20"))
     TAVILY_API_KEY: str | None = os.getenv("TAVILY_API_KEY")
