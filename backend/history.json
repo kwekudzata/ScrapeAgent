@@ -1,14 +1,1 @@
-[
-  {
-    "id": "8eb57afb-0a7a-4ff1-92bc-5c4747d27537",
-    "url": "https://www.nestleghana.com",
-    "query": "Nestle Ghana",
-    "output_format": "json",
-    "result": null,
-    "formatted_result": null,
-    "timestamp": "2026-03-13T00:06:02.872149Z",
-    "status": "error",
-    "error": "Connection failed: Could not reach https://www.nestleghana.com",
-    "duration_ms": 3024
-  }
-]
+[]
